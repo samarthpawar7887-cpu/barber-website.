@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barber Dashboard</title><style>
+body{font:16px Arial;background:#090909;color:#eee;margin:0;padding:22px}main{max-width:700px;margin:auto}section{background:#171717;padding:20px;margin:15px 0;border:1px solid #554321}h1,h2{color:#d8b45a}input,button{padding:13px;margin:6px 0;width:100%;box-sizing:border-box}input{background:#090909;color:white;border:1px solid #555}button{background:#d8b45a;border:0;font-weight:bold;cursor:pointer}.hidden{display:none}.muted{color:#aaa}.code{font-size:38px;color:#f2d98e;letter-spacing:6px;text-align:center;padding:18px}.msg{color:#f2d98e;min-height:22px}a{color:#f2d98e;overflow-wrap:anywhere}</style></head><body><main>
+<h1>THE CUT — BARBER PANEL</h1><section id="login"><h2>Barber Login</h2><input id="email" placeholder="Your login email"><input id="password" type="password" placeholder="Your password"><button onclick="login()">LOGIN</button><p id="loginMsg" class="msg"></p></section>
+<div id="app" class="hidden"><section><h2>Your Shop Website</h2><p class="muted">Share this link with customers:</p><p><a id="shopUrl" target="_blank"></a></p></section>
+<section><h2>Collect Customer Visit</h2><p class="muted">After the haircut, generate one code and share it with that customer. The customer enters the code and their mobile number on your website. Each code works once.</p><button onclick="newCode()">GENERATE CUSTOMER CODE</button><div id="code" class="code">—— ——</div><button onclick="shareCode()">SHARE CODE</button><p id="msg" class="msg"></p></section>
+<button onclick="logout()">LOG OUT</button></div></main>
+<script>
+let currentCode='';
+async function api(url,opts={}){let r=await fetch(url,{headers:{'Content-Type':'application/json'},...opts});let d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}
+async function login(){try{let d=await api('/api/login',{method:'POST',body:JSON.stringify({identity:email.value,password:password.value})});if(d.role!=='barber')throw Error('Please use the owner panel.');await load()}catch(e){loginMsg.textContent=e.message}}
+async function load(){try{let u=await api('/api/me');if(u.role!=='barber')return;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');shopUrl.href=location.origin+'/shop/'+u.slug;shopUrl.textContent=shopUrl.href}catch(e){}}
+async function newCode(){try{let d=await api('/api/barber/codes',{method:'POST',body:'{}'});currentCode=d.code;code.textContent=currentCode;msg.textContent='New one-time code ready. Share it with the customer.'}catch(e){msg.textContent=e.message}}
+async function shareCode(){if(!currentCode){msg.textContent='Generate a code first.';return}let text='Your barber visit code is '+currentCode+'. Enter it with your mobile number on '+shopUrl.href;try{if(navigator.share)await navigator.share({text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);msg.textContent='Code and website link copied.'}else msg.textContent=text}catch(e){msg.textContent='Share cancelled.'}}
+async function logout(){await api('/api/logout',{method:'POST'});location.reload()}
+load();
+</script></body></html>
