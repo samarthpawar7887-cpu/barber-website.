@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>THE CUT — Barber Shop</title>
+<style>
+:root{--gold:#d8b45a;--gold2:#f2d98e;--bg:#090909;--panel:#141414;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f1e8;font-family:Inter,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 7%;border-bottom:1px solid #28231a;position:sticky;top:0;background:#090909ee;backdrop-filter:blur(12px);z-index:5}
+.brand{font-weight:900;letter-spacing:5px;color:var(--gold);font-size:20px}.brand small{display:block;font-size:9px;letter-spacing:4px;color:#ddd;margin-top:4px}
+nav{display:flex;gap:22px}nav a{color:#ddd;text-decoration:none;font-size:13px}nav a:hover{color:var(--gold)}
+button,.btn{border:0;background:linear-gradient(135deg,var(--gold2),#b88b31);color:#100d06;font-weight:800;padding:13px 18px;border-radius:3px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.1)}.outline{background:transparent;color:var(--gold);border:1px solid #8e7135}
+.hero{min-height:560px;padding:70px 8%;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:35px;background:radial-gradient(ellipse at 75% 45%,#3a2b12 0,#14110b 22%,#090909 62%)}
+.eyebrow{color:var(--gold);letter-spacing:4px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(48px,8vw,92px);line-height:.95;letter-spacing:-4px;margin:18px 0}.hero h1 span{color:var(--gold)}.hero p{color:#c2beb4;line-height:1.8;max-width:510px}.hero-card{border:1px solid #554321;background:#0d0d0de8;padding:28px;text-align:center;box-shadow:0 20px 70px #000}.hero-card .mark{font-size:76px;color:var(--gold);line-height:1}.hero-card h2{letter-spacing:7px;color:var(--gold);font-size:26px;margin:12px 0}.hero-card p{font-size:11px;letter-spacing:4px;margin:0 auto}
+section{padding:65px 8%}.section-title{text-align:center;margin-bottom:35px}.section-title h2{font-size:34px;margin:8px 0}.section-title p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.tile,.box{background:var(--panel);border:1px solid #30291c;padding:24px}.tile .icon{color:var(--gold);font-size:26px}.tile h3{margin:12px 0 6px}.tile p{color:#aaa;font-size:14px;line-height:1.6}
+.loyalty{background:linear-gradient(135deg,#17130b,#0c0c0c);border-top:1px solid #3b301b;border-bottom:1px solid #3b301b}.loyalty-wrap{max-width:850px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.points{font-size:56px;color:var(--gold);font-weight:900}.points small{font-size:13px;color:#bbb;display:block;letter-spacing:2px}.progress{height:9px;background:#39342a;margin:18px 0;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);width:0%}.form{display:flex;flex-direction:column;gap:10px}.form input{background:#090909;border:1px solid #4a402b;color:white;padding:14px;border-radius:3px;width:100%}.form label{font-size:12px;color:#cfc6b4}.msg{font-size:13px;min-height:20px;color:var(--gold2)}
+footer{padding:30px 8%;border-top:1px solid #30291c;color:#888;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:12px}
+.admin{background:#0d0d0d}.admin-grid{max-width:900px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:18px}.code{font-size:32px;letter-spacing:8px;color:var(--gold);font-weight:900;margin:15px 0}
+.note{font-size:12px;color:#9b9589;line-height:1.6}
+@media(max-width:720px){nav{display:none}.hero{grid-template-columns:1fr;padding-top:55px}.hero-card{max-width:430px;margin:auto;width:100%}.grid,.loyalty-wrap,.admin-grid{grid-template-columns:1fr}.hero h1{letter-spacing:-2px}section{padding:50px 6%}}
+</style>
+</head>
+<body>
+<header><div class="brand">THE CUT<small>BARBER SHOP</small></div><nav><a href="#services">Services</a><a href="#rewards">Rewards</a><a href="#owner">Barber login</a></nav><a class="btn" href="#rewards">My Points</a></header>
+<main>
+<div class="hero">
+ <div><div class="eyebrow">LOOK SHARP. FEEL CONFIDENT.</div><h1>YOUR STYLE.<br><span>YOUR RULES.</span></h1><p>Welcome to THE CUT — where every visit counts. Get your haircut, collect loyalty points and unlock rewards on your next visit.</p><a class="btn" href="#rewards">COLLECT YOUR POINT</a> <a class="btn outline" href="#services">OUR SERVICES</a></div>
+ <div class="hero-card"><div class="mark">✂</div><h2>THE CUT</h2><p>BARBER SHOP · YOUR STYLE. YOUR REWARDS.</p><div style="height:1px;background:#6d5528;margin:24px 0"></div><div style="color:#d8b45a;font-size:12px;letter-spacing:3px">5 VISITS = 1 FREE HAIRCUT</div></div>
+</div>
+<section id="services"><div class="section-title"><div class="eyebrow">THE EXPERIENCE</div><h2>GROOMING SERVICES</h2><p>Clean cuts. Fresh confidence.</p></div><div class="grid">
+<div class="tile"><div class="icon">✂</div><h3>Haircut</h3><p>A fresh, clean style tailored to you.</p></div>
+<div class="tile"><div class="icon">◒</div><h3>Beard Trim</h3><p>Sharp lines and a well-groomed finish.</p></div>
+<div class="tile"><div class="icon">✦</div><h3>Hair + Beard</h3><p>A complete look, finished with care.</p></div></div></section>
+<section class="loyalty" id="rewards"><div class="section-title"><div class="eyebrow">THE CUT REWARDS</div><h2>EVERY VISIT TAKES YOU CLOSER</h2><p>Enter your mobile number to view your loyalty card.</p></div>
+<div class="loyalty-wrap"><div class="box"><div class="eyebrow">YOUR DIGITAL LOYALTY CARD</div><div class="points" id="pointCount">0 / 5<small>VISIT POINTS</small></div><div class="progress"><span id="bar"></span></div><p id="rewardText" class="note">Collect 5 points to unlock one free haircut.</p></div>
+<div class="box"><form class="form" id="customerForm"><label>YOUR MOBILE NUMBER</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" required><label>ONE-TIME CODE FROM YOUR BARBER</label><input id="visitCode" maxlength="8" placeholder="Enter your visit code" required><button type="submit">COLLECT MY POINT</button><div class="msg" id="customerMsg"></div></form><p class="note">Your barber gives you a unique code after your haircut. Each code can be used only once.</p></div></div>
+</section>
+<section class="admin" id="owner"><div class="section-title"><div class="eyebrow">STAFF AREA</div><h2>BARBER DASHBOARD</h2><p>Generate a one-time visit code for a customer.</p></div>
+<div class="admin-grid"><div class="box"><form class="form" id="ownerForm"><label>OWNER PIN (DEMO: 2468)</label><input id="pin" type="password" placeholder="Enter owner PIN" required><button type="submit">GENERATE VISIT CODE</button></form><div class="code" id="newCode">—— ——</div><div class="msg" id="ownerMsg">Share this code with the customer after their haircut.</div></div><div class="box"><div class="eyebrow">REWARD RULE</div><h3>5 POINTS = 1 FREE HAIRCUT</h3><p class="note">The customer enters their mobile number and the one-time code. The code is marked used after a successful claim.</p><p class="note"><b>Demo notice:</b> This preview stores data only in this browser. A live multi-phone system needs a secure online database and owner authentication.</p></div></div></section>
+</main>
+<footer><span>© THE CUT BARBER SHOP</span><span>YOUR STYLE. YOUR REWARDS.</span></footer>
+<script>
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let codes=get('thecut_codes',{}), customers=get('thecut_customers',{});
+function render(){let p=document.getElementById('phone').value.trim();let n=customers[p]||0;document.getElementById('pointCount').innerHTML=n+' / 5<small>VISIT POINTS</small>';document.getElementById('bar').style.width=(n%5)*20+'%';document.getElementById('rewardText').textContent=n>=5?'🎉 Free haircut reward unlocked! Ask the barber to redeem it.':'Collect '+(5-n%5)+' more point(s) to unlock a free haircut.'}
+document.getElementById('phone').addEventListener('input',render);
+document.getElementById('ownerForm').addEventListener('submit',e=>{e.preventDefault();if(document.getElementById('pin').value!=='2468'){document.getElementById('ownerMsg').textContent='Incorrect demo PIN.';return}let c=Math.random().toString(36).slice(2,8).toUpperCase();codes[c]=false;put('thecut_codes',codes);document.getElementById('newCode').textContent=c;document.getElementById('ownerMsg').textContent='Code generated. Give it to the customer. It works once.'});
+document.getElementById('customerForm').addEventListener('submit',e=>{e.preventDefault();let p=document.getElementById('phone').value.trim(),c=document.getElementById('visitCode').value.trim().toUpperCase(),m=document.getElementById('customerMsg');if(!/^[0-9]{10}$/.test(p)){m.textContent='Please enter a valid 10-digit mobile number.';return}if(!(c in codes)){m.textContent='Invalid code. Ask your barber for a valid code.';return}if(codes[c]){m.textContent='This code has already been used.';return}codes[c]=true;customers[p]=(customers[p]||0)+1;put('thecut_codes',codes);put('thecut_customers',customers);m.textContent='Success! 1 loyalty point added to your card.';document.getElementById('visitCode').value='';render()});
+</script>
+</body></html>
