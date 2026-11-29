@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Owner Admin</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">OWNER ADMIN<small>ALL SHOPS</small></div>
+    <button id="logoutBtn" class="ghost small hidden">Log out</button>
+  </header>
+
+  <div id="loginBox" class="card">
+    <h2>Owner login</h2>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username">
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">
+    <button id="loginBtn">LOG IN</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="dash" class="hidden">
+    <section>
+      <h2>Shops</h2>
+      <p class="muted">Turn a shop off to stop its codes and points (for example, if they stop paying).</p>
+      <div class="card" id="shopList"></div>
+    </section>
+
+    <section>
+      <h2>Add a shop</h2>
+      <div class="card">
+        <label for="newId">Shop ID (used in the link)</label>
+        <input id="newId" placeholder="e.g. thecut" autocapitalize="off" autocomplete="off">
+        <label for="newName">Shop name</label>
+        <input id="newName" placeholder="e.g. THE CUT">
+        <button id="addShopBtn">ADD SHOP</button>
+        <div id="shopMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Add a barber login</h2>
+      <div class="card">
+        <label for="bEmail">Barber email</label><input id="bEmail" type="email" autocomplete="off">
+        <label for="bPass">Password (min 6 characters)</label><input id="bPass" type="text" autocomplete="off">
+        <label for="bShop">Shop</label><select id="bShop"></select>
+        <button id="addBarberBtn">CREATE LOGIN</button>
+        <div id="barberMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Barbers</h2>
+      <div class="card" id="barberList"></div>
+    </section>
+  </div>
+  <footer>YOUR STYLE. YOUR REWARDS.</footer>
+</div>
+
+<script type="module">
+import { auth, db, firebaseConfig } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, getCountFromServer, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+let shops = [];
+let secAuth = null;
+
+function setMsg(id, text, ok) { $(id).textContent = text; $(id).className = "msg " + (ok ? "ok" : "err"); }
+const customerLink = id => new URL("./?shop=" + encodeURIComponent(id), location.href).href;
+function tag(on) { const t = document.createElement("span"); t.className = "tag " + (on ? "on" : "off"); t.textContent = on ? "ACTIVE" : "OFF"; return t; }
+
+$("loginBtn").onclick = async () => {
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch (e) { setMsg("loginMsg", "Wrong email or password."); }
+};
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    $("loginBox").classList.remove("hidden"); $("dash").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
+    return;
+  }
+  try {
+    const u = await getDoc(doc(db, "users", user.uid));
+    if (!u.exists() || u.data().role !== "admin") {
+      setMsg("loginMsg", "This is not an owner account.");
+      await signOut(auth); return;
+    }
+    $("loginBox").classList.add("hidden"); $("dash").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+    await loadShops(); loadBarbers();
+  } catch (e) { setMsg("loginMsg", "Could not load your account. Check the Firestore rules."); }
+});
+
+async function loadShops() {
+  const snap = await getDocs(collection(db, "shops"));
+  shops = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  $("shopList").innerHTML = ""; $("bShop").innerHTML = "";
+  if (!shops.length) $("shopList").textContent = "No shops yet. Add one below.";
+  for (const s of shops) {
+    const row = document.createElement("div"); row.className = "row";
+    const left = document.createElement("div");
+    const name = document.createElement("b"); name.textContent = s.name;
+    const sub = document.createElement("div"); sub.className = "muted"; sub.textContent = "ID: " + s.id;
+    const link = document.createElement("a"); link.href = customerLink(s.id); link.target = "_blank";
+    link.textContent = "Open customer page"; link.style.fontSize = ".8rem";
+    left.append(name, sub, link);
+
+    const right = document.createElement("div"); right.className = "right";
+    const btn = document.createElement("button"); btn.className = "ghost small";
+    btn.textContent = s.active ? "Turn off" : "Turn on";
+    btn.onclick = async () => {
+      if (s.active && !confirm(`Turn off ${s.name}? Barbers can't make codes and customers can't collect points.`)) return;
+      await updateDoc(doc(db, "shops", s.id), { active: !s.active }); loadShops();
+    };
+    right.append(tag(s.active), document.createElement("br"), btn);
+    row.append(left, right); $("shopList").appendChild(row);
+
+    getCountFromServer(collection(db, "shops", s.id, "customers"))
+      .then(c => sub.textContent = `ID: ${s.id} · ${c.data().count} customers`).catch(() => {});
+
+    const o = document.createElement("option"); o.value = s.id; o.textContent = s.name; $("bShop").appendChild(o);
+  }
+}
+
+$("addShopBtn").onclick = async () => {
+  const id = $("newId").value.trim().toLowerCase();
+  const name = $("newName").value.trim();
+  if (!/^[a-z0-9-]{3,30}$/.test(id)) return setMsg("shopMsg", "ID: 3–30 small letters, numbers or - only.");
+  if (!name) return setMsg("shopMsg", "Enter the shop name.");
+  try {
+    if ((await getDoc(doc(db, "shops", id))).exists()) return setMsg("shopMsg", "This ID is already used.");
+    await setDoc(doc(db, "shops", id), { name, active: true, createdAt: serverTimestamp() });
+    $("newId").value = ""; $("newName").value = "";
+    setMsg("shopMsg", "✅ Shop added. Customer link: " + customerLink(id), true);
+    loadShops();
+  } catch (e) { setMsg("shopMsg", "Could not add the shop."); }
+};
+
+$("addBarberBtn").onclick = async () => {
+  const email = $("bEmail").value.trim(), pass = $("bPass").value, shopId = $("bShop").value;
+  if (!shopId) return setMsg("barberMsg", "Add a shop first.");
+  if (!email || pass.length < 6) return setMsg("barberMsg", "Enter an email and a password of at least 6 characters.");
+  $("addBarberBtn").disabled = true;
+  try {
+    // A second Firebase connection, so making the barber's account doesn't log you out.
+    if (!secAuth) secAuth = getAuth(initializeApp(firebaseConfig, "secondary"));
+    const cred = await createUserWithEmailAndPassword(secAuth, email, pass);
+    await setDoc(doc(db, "users", cred.user.uid), { role: "barber", shopId, email, active: true, createdAt: serverTimestamp() });
+    await signOut(secAuth);
+    $("bEmail").value = ""; $("bPass").value = "";
+    setMsg("barberMsg", `✅ Login created. Send the barber: ${email} / ${pass} and the link ${new URL("./barber.html", location.href).href}`, true);
+    loadBarbers();
+  } catch (e) {
+    const m = e.code === "auth/email-already-in-use" ? "This email already has an account."
+            : e.code === "auth/invalid-email" ? "This email is not valid."
+            : "Could not create the login.";
+    setMsg("barberMsg", m);
+  } finally { $("addBarberBtn").disabled = false; }
+};
+
+async function loadBarbers() {
+  $("barberList").textContent = "Loading…";
+  try {
+    const snap = await getDocs(query(collection(db, "users"), where("role", "==", "barber")));
+    $("barberList").innerHTML = "";
+    if (snap.empty) { $("barberList").textContent = "No barbers yet."; return; }
+    snap.forEach(u => {
+      const b = u.data();
+      const shop = shops.find(s => s.id === b.shopId);
+      const row = document.createElement("div"); row.className = "row";
+      const left = document.createElement("div");
+      const em = document.createElement("b"); em.textContent = b.email;
+      const sub = document.createElement("div"); sub.className = "muted"; sub.textContent = shop ? shop.name : b.shopId;
+      left.append(em, sub);
+      const right = document.createElement("div"); right.className = "right";
+      const btn = document.createElement("button"); btn.className = "ghost small";
+      btn.textContent = b.active ? "Block" : "Allow";
+      btn.onclick = async () => { await updateDoc(doc(db, "users", u.id), { active: !b.active }); loadBarbers(); };
+      right.append(tag(b.active), document.createElement("br"), btn);
+      row.append(left, right); $("barberList").appendChild(row);
+    });
+  } catch (e) { $("barberList").textContent = "Could not load barbers."; }
+}
+</script>
+</body>
+</html>

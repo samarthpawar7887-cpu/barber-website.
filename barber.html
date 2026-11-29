@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Barber Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">BARBER<small>DASHBOARD</small></div>
+    <button id="logoutBtn" class="ghost small hidden">Log out</button>
+  </header>
+
+  <div id="loginBox" class="card">
+    <h2>Barber login</h2>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username">
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">
+    <button id="loginBtn">LOG IN</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div class="card">
+      <div class="eyebrow" id="shopLabel"></div>
+      <div id="shopPick" class="hidden"><label for="shopSel">Shop</label><select id="shopSel"></select></div>
+      <h2>New visit code</h2>
+      <p class="muted">Make one code per haircut. Each code works only once.</p>
+      <button id="genBtn">GENERATE VISIT CODE</button>
+      <div id="codeOut" class="code-big hidden"></div>
+      <div id="genMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Check customer</h2>
+      <label for="cPhone">Mobile number</label>
+      <input id="cPhone" inputmode="numeric" maxlength="10">
+      <button id="lookBtn" class="ghost">CHECK POINTS</button>
+      <div id="lookMsg" class="msg"></div>
+      <button id="redeemBtn" class="hidden">GIVE FREE HAIRCUT (−5 POINTS)</button>
+    </div>
+
+    <div class="card">
+      <h2>Customer link</h2>
+      <p class="muted">Share this link on WhatsApp or print it as a QR code in your shop.</p>
+      <p class="linkbox" id="custLink"></p>
+      <button id="copyBtn" class="ghost">COPY LINK</button>
+    </div>
+
+    <div class="card">
+      <h2>Recent customers</h2>
+      <div id="recent"></div>
+    </div>
+  </div>
+  <footer>YOUR STYLE. YOUR REWARDS.</footer>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc, setDoc, updateDoc, increment, collection, query, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I to avoid confusion
+let shopId = null, uid = null;
+
+function setMsg(id, text, ok) { $(id).textContent = text; $(id).className = "msg " + (ok ? "ok" : "err"); }
+function newCode() {
+  const a = new Uint32Array(6); crypto.getRandomValues(a);
+  return Array.from(a, n => ALPHA[n % ALPHA.length]).join("");
+}
+
+$("loginBtn").onclick = async () => {
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch (e) { setMsg("loginMsg", "Wrong email or password."); }
+};
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    $("loginBox").classList.remove("hidden"); $("dash").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
+    return;
+  }
+  uid = user.uid;
+  try {
+    const u = await getDoc(doc(db, "users", uid));
+    const d = u.exists() ? u.data() : null;
+    if (d && d.role === "admin") {
+      const snap = await getDocs(collection(db, "shops"));
+      $("shopSel").innerHTML = "";
+      snap.forEach(s => {
+        const o = document.createElement("option"); o.value = s.id; o.textContent = s.data().name;
+        $("shopSel").appendChild(o);
+      });
+      if (!snap.size) { setMsg("loginMsg", "No shops yet. Add one in the admin page."); return; }
+      $("shopPick").classList.remove("hidden");
+      $("shopSel").onchange = () => setShop($("shopSel").value);
+      shopId = $("shopSel").value;
+    } else if (d && d.role === "barber" && d.active) {
+      shopId = d.shopId;
+    } else {
+      setMsg("loginMsg", "Your access is turned off. Contact the owner.");
+      await signOut(auth); return;
+    }
+    $("loginBox").classList.add("hidden"); $("dash").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+    setShop(shopId);
+  } catch (e) { setMsg("loginMsg", "Could not load your account."); }
+});
+
+async function setShop(id) {
+  shopId = id;
+  $("codeOut").classList.add("hidden"); setMsg("genMsg", "");
+  const s = await getDoc(doc(db, "shops", id));
+  const d = s.data() || {};
+  $("shopLabel").textContent = (d.name || id) + (d.active ? "" : " · PAUSED");
+  $("custLink").textContent = new URL("./?shop=" + encodeURIComponent(id), location.href).href;
+  loadRecent();
+}
+
+$("genBtn").onclick = async () => {
+  $("genBtn").disabled = true;
+  try {
+    let code = newCode();
+    while ((await getDoc(doc(db, "shops", shopId, "codes", code))).exists()) code = newCode();
+    await setDoc(doc(db, "shops", shopId, "codes", code), { used: false, createdAt: serverTimestamp(), createdBy: uid });
+    $("codeOut").textContent = code; $("codeOut").classList.remove("hidden");
+    setMsg("genMsg", "Give this code to the customer.", true);
+  } catch (e) {
+    $("codeOut").classList.add("hidden");
+    setMsg("genMsg", "Could not make a code. This shop may be paused.");
+  } finally { $("genBtn").disabled = false; }
+};
+
+$("lookBtn").onclick = async () => {
+  const phone = $("cPhone").value.trim();
+  $("redeemBtn").classList.add("hidden");
+  if (!/^[0-9]{10}$/.test(phone)) return setMsg("lookMsg", "Enter a valid 10-digit number.");
+  const s = await getDoc(doc(db, "shops", shopId, "customers", phone));
+  if (!s.exists()) return setMsg("lookMsg", "No points yet for this number.");
+  const c = s.data();
+  setMsg("lookMsg", `${c.points} point(s) · ${c.visits || 0} total visit(s)`, true);
+  if (c.points >= 5) $("redeemBtn").classList.remove("hidden");
+};
+
+$("redeemBtn").onclick = async () => {
+  const phone = $("cPhone").value.trim();
+  if (!confirm("Give a free haircut to " + phone + "? 5 points will be removed.")) return;
+  try {
+    await updateDoc(doc(db, "shops", shopId, "customers", phone), { points: increment(-5) });
+    $("redeemBtn").classList.add("hidden");
+    setMsg("lookMsg", "✅ Free haircut given. 5 points removed.", true);
+    loadRecent();
+  } catch (e) { setMsg("lookMsg", "Could not update points."); }
+};
+
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText($("custLink").textContent); $("copyBtn").textContent = "COPIED ✓"; }
+  catch (e) { $("copyBtn").textContent = "Long-press the link to copy"; }
+  setTimeout(() => $("copyBtn").textContent = "COPY LINK", 2000);
+};
+
+async function loadRecent() {
+  $("recent").textContent = "Loading…";
+  try {
+    const q = query(collection(db, "shops", shopId, "customers"), orderBy("lastVisit", "desc"), limit(20));
+    const snap = await getDocs(q);
+    $("recent").innerHTML = "";
+    if (snap.empty) { $("recent").textContent = "No customers yet."; return; }
+    snap.forEach(s => {
+      const c = s.data();
+      const row = document.createElement("div"); row.className = "row";
+      const left = document.createElement("div"); left.textContent = s.id;
+      const right = document.createElement("div"); right.className = "right";
+      right.textContent = `${c.points} pt` + (c.points >= 5 ? " 🎉" : "");
+      row.append(left, right); $("recent").appendChild(row);
+    });
+  } catch (e) { $("recent").textContent = "Could not load customers."; }
+}
+</script>
+</body>
+</html>
