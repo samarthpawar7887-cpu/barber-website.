@@ -71,7 +71,7 @@ import { auth, db, firebaseConfig } from "./firebase-config.js";
 import { makePoster, downloadPoster, customerLink as barberLink } from "./qr.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, getCountFromServer, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, collection, getDocs, query, where, getCountFromServer, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 let shops = [];
@@ -130,13 +130,53 @@ async function loadShops() {
       if (s.active && !confirm(`Turn off ${s.name}? Barbers can't make codes and customers can't collect points.`)) return;
       await updateDoc(doc(db, "shops", s.id), { active: !s.active }); loadShops();
     };
-    right.append(tag(s.active), document.createElement("br"), btn);
+    const nameBtn = document.createElement("button"); nameBtn.className = "ghost small";
+    nameBtn.textContent = "Edit name";
+    nameBtn.onclick = async () => {
+      const n = prompt("New shop name", s.name || "");
+      if (!n || !n.trim()) return;
+      try { await updateDoc(doc(db, "shops", s.id), { name: n.trim() }); loadShops(); }
+      catch (e) { alert("Could not change the name."); }
+    };
+    const delBtn = document.createElement("button"); delBtn.className = "ghost small";
+    delBtn.textContent = "Delete"; delBtn.style.color = "var(--red)";
+    delBtn.onclick = () => deleteShop(s, delBtn);
+    right.append(tag(s.active), document.createElement("br"), btn, document.createElement("br"), nameBtn,
+                 document.createElement("br"), delBtn);
     row.append(left, right); $("shopList").appendChild(row);
 
     getCountFromServer(collection(db, "shops", s.id, "customers"))
       .then(c => sub.textContent = `ID: ${s.id} · ${c.data().count} customers`).catch(() => {});
 
     const o = document.createElement("option"); o.value = s.id; o.textContent = s.name; $("bShop").appendChild(o);
+  }
+}
+
+// Deletes a shop with all its customers, codes and barber profiles. Cannot be undone.
+async function deleteShop(s, btn) {
+  const typed = prompt(
+    `DELETE "${s.name}" for ever?\n\nAll its customers, points, visit history and barber logins will be removed. This cannot be undone.\n\nTo confirm, type the shop ID: ${s.id}`
+  );
+  if (typed === null) return;
+  if (typed.trim().toLowerCase() !== s.id) { alert("The ID did not match. Nothing was deleted."); return; }
+  btn.disabled = true; btn.textContent = "Deleting…";
+  try {
+    const refs = [];
+    for (const sub of ["customers", "codes"]) {
+      (await getDocs(collection(db, "shops", s.id, sub))).forEach(d => refs.push(d.ref));
+    }
+    (await getDocs(query(collection(db, "users"), where("shopId", "==", s.id)))).forEach(d => refs.push(d.ref));
+    for (let i = 0; i < refs.length; i += 400) {
+      const b = writeBatch(db);
+      refs.slice(i, i + 400).forEach(r => b.delete(r));
+      await b.commit();
+    }
+    await deleteDoc(doc(db, "shops", s.id));
+    alert(`"${s.name}" was deleted.`);
+    await loadShops(); loadBarbers();
+  } catch (e) {
+    alert("Could not delete everything. Please try again.");
+    btn.disabled = false; btn.textContent = "Delete";
   }
 }
 
