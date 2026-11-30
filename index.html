@@ -40,6 +40,7 @@
     <h2>Every visit takes you closer</h2>
     <p class="muted">5 visits = 1 free haircut</p>
     <div class="card">
+      <p id="barberLine" class="eyebrow hidden" style="margin-bottom:6px"></p>
       <label for="phone">Your mobile number</label>
       <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit number">
       <button id="checkBtn" class="ghost">VIEW MY CARD</button>
@@ -66,8 +67,15 @@ import { doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.co
 
 const DEFAULT_SHOP = "thecut";   // link madhe ?shop= nasel tar he dukan
 const GOAL = 5;
-const shopId = (new URLSearchParams(location.search).get("shop") || DEFAULT_SHOP).toLowerCase();
+const params = new URLSearchParams(location.search);
+const shopId = (params.get("shop") || DEFAULT_SHOP).toLowerCase();
 const $ = id => document.getElementById(id);
+// Opened from a barber's own QR: show whose chair this is.
+if (params.get("n")) {
+  $("barberLine").textContent = "✂ Your barber: " + params.get("n").slice(0, 40);
+  $("barberLine").classList.remove("hidden");
+  setTimeout(() => document.getElementById("rewards").scrollIntoView({ behavior: "smooth" }), 400);
+}
 let shopOk = false;
 
 function msg(text, ok) { $("msg").textContent = text; $("msg").className = "msg " + (ok ? "ok" : "err"); }

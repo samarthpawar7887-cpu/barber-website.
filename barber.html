@@ -6,11 +6,25 @@
 <meta name="theme-color" content="#090909">
 <title>Barber Dashboard</title>
 <link rel="stylesheet" href="style.css">
+<style>
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tabs button{flex:1;margin:0;padding:10px 6px;font-size:.78rem;background:transparent;color:var(--text);border:1px solid var(--line)}
+.tabs button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:#0e0e0e;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.8rem;color:var(--gold2);line-height:1.2}
+.stat span{font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.barber-row{cursor:pointer}
+.barber-row .name{font-weight:700}
+.sublist{background:#0e0e0e;border-radius:10px;padding:4px 12px;margin:4px 0 10px}
+.sublist .row{font-size:.88rem;padding:8px 0}
+.rank{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1f1a10;color:var(--gold);font-size:.75rem;font-weight:800;margin-right:8px}
+</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">BARBER<small>DASHBOARD</small></div>
+    <div class="brand">BARBER<small id="whoLabel">DASHBOARD</small></div>
     <button id="logoutBtn" class="ghost small hidden">Log out</button>
   </header>
 
@@ -33,6 +47,35 @@
       <div id="genMsg" class="msg"></div>
     </div>
 
+    <!-- My work: shown to every barber -->
+    <div class="card" id="myCard">
+      <h2>My work</h2>
+      <p class="muted">Customers who collected a point with your codes.</p>
+      <div class="tabs" data-for="my">
+        <button data-p="today" class="on">Today</button><button data-p="month">This month</button><button data-p="all">All time</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="myVisits">–</b><span>Haircuts</span></div>
+        <div class="stat"><b id="myUnique">–</b><span>Customers</span></div>
+      </div>
+      <div id="myList" style="margin-top:8px"></div>
+    </div>
+
+    <!-- Team report: shop manager and owner only -->
+    <div class="card hidden" id="teamCard">
+      <h2>Team report</h2>
+      <p class="muted">How many customers each barber did. Tap a barber to see the list.</p>
+      <div class="tabs" data-for="team">
+        <button data-p="today" class="on">Today</button><button data-p="month">This month</button><button data-p="all">All time</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="teamVisits">–</b><span>Shop haircuts</span></div>
+        <div class="stat"><b id="teamUnique">–</b><span>Customers</span></div>
+      </div>
+      <div id="teamList" style="margin-top:8px"></div>
+    </div>
+    <button id="refreshBtn" class="ghost">↻ REFRESH REPORT</button>
+
     <div class="card">
       <h2>Check customer</h2>
       <label for="cPhone">Mobile number</label>
@@ -43,8 +86,10 @@
     </div>
 
     <div class="card">
-      <h2>Customer link</h2>
-      <p class="muted">Share this link on WhatsApp or print it as a QR code in your shop.</p>
+      <h2 id="qrTitle">Customer link &amp; QR</h2>
+      <p class="muted" id="qrHelp">Print this QR poster and put it in your shop. Customers scan it to open their points card.</p>
+      <img id="qrImg" alt="QR code poster for your shop" style="width:100%;border-radius:10px;margin-top:12px">
+      <button id="qrBtn">DOWNLOAD QR POSTER</button>
       <p class="linkbox" id="custLink"></p>
       <button id="copyBtn" class="ghost">COPY LINK</button>
     </div>
@@ -57,20 +102,25 @@
   <footer>YOUR STYLE. YOUR REWARDS.</footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
 import { auth, db } from "./firebase-config.js";
+import { makePoster, downloadPoster, customerLink } from "./qr.js";
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { doc, getDoc, setDoc, updateDoc, increment, collection, query, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { doc, getDoc, setDoc, updateDoc, increment, collection, query, where, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I to avoid confusion
-let shopId = null, uid = null;
+let shopId = null, uid = null, me = null, isAdmin = false, canSeeTeam = false, poster = null;
+let usedCodes = [];                       // visits loaded for the report
+const period = { my: "today", team: "today" };
 
 function setMsg(id, text, ok) { $(id).textContent = text; $(id).className = "msg " + (ok ? "ok" : "err"); }
 function newCode() {
   const a = new Uint32Array(6); crypto.getRandomValues(a);
   return Array.from(a, n => ALPHA[n % ALPHA.length]).join("");
 }
+const myName = () => isAdmin ? "Owner" : (me.name || me.email || "Barber");
 
 $("loginBtn").onclick = async () => {
   try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
@@ -81,13 +131,15 @@ $("logoutBtn").onclick = () => signOut(auth);
 onAuthStateChanged(auth, async user => {
   if (!user) {
     $("loginBox").classList.remove("hidden"); $("dash").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
+    $("whoLabel").textContent = "DASHBOARD";
     return;
   }
   uid = user.uid;
   try {
     const u = await getDoc(doc(db, "users", uid));
-    const d = u.exists() ? u.data() : null;
-    if (d && d.role === "admin") {
+    me = u.exists() ? u.data() : null;
+    isAdmin = !!me && me.role === "admin";
+    if (isAdmin) {
       const snap = await getDocs(collection(db, "shops"));
       $("shopSel").innerHTML = "";
       snap.forEach(s => {
@@ -98,12 +150,16 @@ onAuthStateChanged(auth, async user => {
       $("shopPick").classList.remove("hidden");
       $("shopSel").onchange = () => setShop($("shopSel").value);
       shopId = $("shopSel").value;
-    } else if (d && d.role === "barber" && d.active) {
-      shopId = d.shopId;
+    } else if (me && me.role === "barber" && me.active) {
+      shopId = me.shopId;
     } else {
       setMsg("loginMsg", "Your access is turned off. Contact the owner.");
       await signOut(auth); return;
     }
+    canSeeTeam = isAdmin || me.manager === true;
+    $("teamCard").classList.toggle("hidden", !canSeeTeam);
+    $("myCard").classList.toggle("hidden", isAdmin);
+    $("whoLabel").textContent = myName().toUpperCase() + (me.manager ? " · MANAGER" : "");
     $("loginBox").classList.add("hidden"); $("dash").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
     setShop(shopId);
   } catch (e) { setMsg("loginMsg", "Could not load your account."); }
@@ -115,16 +171,35 @@ async function setShop(id) {
   const s = await getDoc(doc(db, "shops", id));
   const d = s.data() || {};
   $("shopLabel").textContent = (d.name || id) + (d.active ? "" : " · PAUSED");
-  $("custLink").textContent = new URL("./?shop=" + encodeURIComponent(id), location.href).href;
+  // Barbers get their own QR (with their name); the owner gets the shop's QR.
+  const link = isAdmin ? customerLink(id) : customerLink(id, uid, myName());
+  $("custLink").textContent = link;
+  if (!isAdmin) {
+    $("qrTitle").textContent = "My QR poster";
+    $("qrHelp").textContent = "Your own QR with your name. Put it at your chair. Customers scan it and enter the code you give them.";
+  }
+  try {
+    poster = makePoster(link, d.name || id, isAdmin ? null : myName());
+    $("qrImg").src = poster.toDataURL("image/png");
+  } catch (e) { $("qrImg").alt = "QR could not load. Check your internet."; }
   loadRecent();
+  loadReport();
 }
 
 $("genBtn").onclick = async () => {
   $("genBtn").disabled = true;
   try {
-    let code = newCode();
-    while ((await getDoc(doc(db, "shops", shopId, "codes", code))).exists()) code = newCode();
-    await setDoc(doc(db, "shops", shopId, "codes", code), { used: false, createdAt: serverTimestamp(), createdBy: uid });
+    let code = null;
+    for (let i = 0; i < 5 && !code; i++) {
+      const c = newCode();
+      try {
+        // Rules only allow creating a new code, so a rare clash just fails and we try another.
+        await setDoc(doc(db, "shops", shopId, "codes", c), {
+          used: false, createdAt: serverTimestamp(), createdBy: uid, createdByName: myName()
+        });
+        code = c;
+      } catch (e) { if (i === 4) throw e; }
+    }
     $("codeOut").textContent = code; $("codeOut").classList.remove("hidden");
     setMsg("genMsg", "Give this code to the customer.", true);
   } catch (e) {
@@ -132,6 +207,110 @@ $("genBtn").onclick = async () => {
     setMsg("genMsg", "Could not make a code. This shop may be paused.");
   } finally { $("genBtn").disabled = false; }
 };
+
+/* ---------- Report: who did how many customers ---------- */
+
+async function loadReport() {
+  $("myList").textContent = "Loading…"; $("teamList").textContent = canSeeTeam ? "Loading…" : "";
+  try {
+    const codes = collection(db, "shops", shopId, "codes");
+    const q = canSeeTeam
+      ? query(codes, where("used", "==", true))
+      : query(codes, where("createdBy", "==", uid), where("used", "==", true));
+    const snap = await getDocs(q);
+    usedCodes = snap.docs.map(d => {
+      const c = d.data();
+      return {
+        phone: c.usedBy, by: c.createdBy,
+        name: c.createdByName || (c.createdBy === uid ? myName() : "Unknown barber"),
+        at: c.usedAt ? c.usedAt.toDate() : null
+      };
+    }).sort((a, b) => (b.at || 0) - (a.at || 0));
+    renderMy(); renderTeam();
+  } catch (e) {
+    $("myList").textContent = "Could not load the report.";
+    $("teamList").textContent = canSeeTeam ? "Could not load the report." : "";
+  }
+}
+
+function inPeriod(v, p) {
+  if (p === "all") return true;
+  if (!v.at) return false;
+  const now = new Date();
+  const start = p === "today"
+    ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    : new Date(now.getFullYear(), now.getMonth(), 1);
+  return v.at >= start;
+}
+
+function fmt(d) {
+  if (!d) return "";
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ", " +
+         d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+}
+
+function visitRows(list, box) {
+  box.innerHTML = "";
+  if (!list.length) { box.innerHTML = '<p class="muted" style="padding:10px 0">No customers in this period.</p>'; return; }
+  list.forEach(v => {
+    const row = document.createElement("div"); row.className = "row";
+    const l = document.createElement("div"); l.textContent = v.phone || "—";
+    const r = document.createElement("div"); r.className = "right muted"; r.textContent = fmt(v.at);
+    row.append(l, r); box.appendChild(row);
+  });
+}
+
+function renderMy() {
+  if (isAdmin) return;
+  const list = usedCodes.filter(v => v.by === uid && inPeriod(v, period.my));
+  $("myVisits").textContent = list.length;
+  $("myUnique").textContent = new Set(list.map(v => v.phone)).size;
+  visitRows(list, $("myList"));
+}
+
+function renderTeam() {
+  if (!canSeeTeam) return;
+  const list = usedCodes.filter(v => inPeriod(v, period.team));
+  $("teamVisits").textContent = list.length;
+  $("teamUnique").textContent = new Set(list.map(v => v.phone)).size;
+
+  const groups = new Map();
+  list.forEach(v => {
+    if (!groups.has(v.by)) groups.set(v.by, { name: v.name, visits: [] });
+    groups.get(v.by).visits.push(v);
+  });
+  const ranked = [...groups.values()].sort((a, b) => b.visits.length - a.visits.length);
+
+  const box = $("teamList"); box.innerHTML = "";
+  if (!ranked.length) { box.innerHTML = '<p class="muted" style="padding:10px 0">No customers in this period.</p>'; return; }
+  ranked.forEach((g, i) => {
+    const row = document.createElement("div"); row.className = "row barber-row";
+    const l = document.createElement("div");
+    const rk = document.createElement("span"); rk.className = "rank"; rk.textContent = i + 1;
+    const nm = document.createElement("span"); nm.className = "name"; nm.textContent = g.name;
+    l.append(rk, nm);
+    const r = document.createElement("div"); r.className = "right";
+    const uniq = new Set(g.visits.map(v => v.phone)).size;
+    r.innerHTML = `<b>${g.visits.length}</b> <span class="muted">haircuts · ${uniq} customers ▾</span>`;
+    row.append(l, r);
+    const sub = document.createElement("div"); sub.className = "sublist hidden";
+    visitRows(g.visits, sub);
+    row.onclick = () => sub.classList.toggle("hidden");
+    box.append(row, sub);
+  });
+}
+
+document.querySelectorAll(".tabs").forEach(t => {
+  t.addEventListener("click", e => {
+    const b = e.target.closest("button[data-p]"); if (!b) return;
+    t.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    period[t.dataset.for] = b.dataset.p;
+    t.dataset.for === "my" ? renderMy() : renderTeam();
+  });
+});
+$("refreshBtn").onclick = () => { loadReport(); loadRecent(); };
+
+/* ---------- Customers & points ---------- */
 
 $("lookBtn").onclick = async () => {
   const phone = $("cPhone").value.trim();
@@ -153,6 +332,10 @@ $("redeemBtn").onclick = async () => {
     setMsg("lookMsg", "✅ Free haircut given. 5 points removed.", true);
     loadRecent();
   } catch (e) { setMsg("lookMsg", "Could not update points."); }
+};
+
+$("qrBtn").onclick = () => {
+  if (poster) downloadPoster(poster, isAdmin ? shopId : shopId + "-" + myName().toLowerCase().replace(/[^a-z0-9]+/g, "-"));
 };
 
 $("copyBtn").onclick = async () => {

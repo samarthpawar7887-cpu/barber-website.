@@ -26,6 +26,7 @@
     <section>
       <h2>Shops</h2>
       <p class="muted">Turn a shop off to stop its codes and points (for example, if they stop paying).</p>
+      <a class="btn" href="barber.html" style="margin-top:10px">OPEN SHOP DASHBOARD &amp; TEAM REPORT</a>
       <div class="card" id="shopList"></div>
     </section>
 
@@ -44,9 +45,13 @@
     <section>
       <h2>Add a barber login</h2>
       <div class="card">
+        <label for="bName">Barber name</label><input id="bName" placeholder="e.g. Raju" autocomplete="off">
         <label for="bEmail">Barber email</label><input id="bEmail" type="email" autocomplete="off">
         <label for="bPass">Password (min 6 characters)</label><input id="bPass" type="text" autocomplete="off">
         <label for="bShop">Shop</label><select id="bShop"></select>
+        <label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--text)">
+          <input id="bManager" type="checkbox" style="width:auto"> Shop manager (can see every barber's report)
+        </label>
         <button id="addBarberBtn">CREATE LOGIN</button>
         <div id="barberMsg" class="msg"></div>
       </div>
@@ -60,8 +65,10 @@
   <footer>YOUR STYLE. YOUR REWARDS.</footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
 import { auth, db, firebaseConfig } from "./firebase-config.js";
+import { makePoster, downloadPoster, customerLink as barberLink } from "./qr.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, getCountFromServer, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -108,7 +115,13 @@ async function loadShops() {
     const sub = document.createElement("div"); sub.className = "muted"; sub.textContent = "ID: " + s.id;
     const link = document.createElement("a"); link.href = customerLink(s.id); link.target = "_blank";
     link.textContent = "Open customer page"; link.style.fontSize = ".8rem";
-    left.append(name, sub, link);
+    const qrBtn = document.createElement("button"); qrBtn.className = "ghost small";
+    qrBtn.textContent = "Download QR poster";
+    qrBtn.onclick = () => {
+      try { downloadPoster(makePoster(customerLink(s.id), s.name), s.id); }
+      catch (e) { alert("QR could not load. Check your internet."); }
+    };
+    left.append(name, sub, link, document.createElement("br"), qrBtn);
 
     const right = document.createElement("div"); right.className = "right";
     const btn = document.createElement("button"); btn.className = "ghost small";
@@ -142,17 +155,19 @@ $("addShopBtn").onclick = async () => {
 };
 
 $("addBarberBtn").onclick = async () => {
+  const name = $("bName").value.trim(), manager = $("bManager").checked;
   const email = $("bEmail").value.trim(), pass = $("bPass").value, shopId = $("bShop").value;
   if (!shopId) return setMsg("barberMsg", "Add a shop first.");
+  if (!name) return setMsg("barberMsg", "Enter the barber's name.");
   if (!email || pass.length < 6) return setMsg("barberMsg", "Enter an email and a password of at least 6 characters.");
   $("addBarberBtn").disabled = true;
   try {
     // A second Firebase connection, so making the barber's account doesn't log you out.
     if (!secAuth) secAuth = getAuth(initializeApp(firebaseConfig, "secondary"));
     const cred = await createUserWithEmailAndPassword(secAuth, email, pass);
-    await setDoc(doc(db, "users", cred.user.uid), { role: "barber", shopId, email, active: true, createdAt: serverTimestamp() });
+    await setDoc(doc(db, "users", cred.user.uid), { role: "barber", shopId, name, email, manager, active: true, createdAt: serverTimestamp() });
     await signOut(secAuth);
-    $("bEmail").value = ""; $("bPass").value = "";
+    $("bName").value = ""; $("bEmail").value = ""; $("bPass").value = ""; $("bManager").checked = false;
     setMsg("barberMsg", `✅ Login created. Send the barber: ${email} / ${pass} and the link ${new URL("./barber.html", location.href).href}`, true);
     loadBarbers();
   } catch (e) {
@@ -174,14 +189,34 @@ async function loadBarbers() {
       const shop = shops.find(s => s.id === b.shopId);
       const row = document.createElement("div"); row.className = "row";
       const left = document.createElement("div");
-      const em = document.createElement("b"); em.textContent = b.email;
-      const sub = document.createElement("div"); sub.className = "muted"; sub.textContent = shop ? shop.name : b.shopId;
+      const em = document.createElement("b"); em.textContent = (b.name || "No name") + (b.manager ? " · Manager" : "");
+      const sub = document.createElement("div"); sub.className = "muted";
+      sub.textContent = b.email + " · " + (shop ? shop.name : b.shopId);
       left.append(em, sub);
       const right = document.createElement("div"); right.className = "right";
       const btn = document.createElement("button"); btn.className = "ghost small";
       btn.textContent = b.active ? "Block" : "Allow";
       btn.onclick = async () => { await updateDoc(doc(db, "users", u.id), { active: !b.active }); loadBarbers(); };
-      right.append(tag(b.active), document.createElement("br"), btn);
+      const mBtn = document.createElement("button"); mBtn.className = "ghost small";
+      mBtn.textContent = b.manager ? "Remove manager" : "Make manager";
+      mBtn.onclick = async () => { await updateDoc(doc(db, "users", u.id), { manager: !b.manager }); loadBarbers(); };
+      const nBtn = document.createElement("button"); nBtn.className = "ghost small";
+      nBtn.textContent = "Edit name";
+      nBtn.onclick = async () => {
+        const n = prompt("Barber name", b.name || "");
+        if (n && n.trim()) { await updateDoc(doc(db, "users", u.id), { name: n.trim() }); loadBarbers(); }
+      };
+      const qBtn = document.createElement("button"); qBtn.className = "ghost small";
+      qBtn.textContent = "QR poster";
+      qBtn.onclick = () => {
+        const nm = b.name || b.email;
+        try {
+          downloadPoster(makePoster(barberLink(b.shopId, u.id, nm), shop ? shop.name : b.shopId, nm),
+            b.shopId + "-" + nm.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+        } catch (e) { alert("QR could not load. Check your internet."); }
+      };
+      right.append(tag(b.active), document.createElement("br"), btn, document.createElement("br"), mBtn,
+                   document.createElement("br"), nBtn, document.createElement("br"), qBtn);
       row.append(left, right); $("barberList").appendChild(row);
     });
   } catch (e) { $("barberList").textContent = "Could not load barbers."; }
