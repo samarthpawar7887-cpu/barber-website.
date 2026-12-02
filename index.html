@@ -3,76 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
+<meta name="theme-color" content="#e8dcc4">
 <title>THE CUT — Barber Shop</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- icon set: drawn once, used everywhere -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scissors" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="6"/><circle cx="11" cy="36" r="6"/><path d="M16 16 43 35M16 32 43 13"/></symbol>
+  <symbol id="i-beard" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14c0 16 6 28 16 28s16-12 16-28c-4 7-9 8-16 8s-12-1-16-8Z"/><path d="M18 31c4 2.6 8 2.6 12 0"/></symbol>
+  <symbol id="i-comb" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="40" height="11" rx="3"/><path d="M10 22v14M17 22v14M24 22v14M31 22v14M38 22v14"/></symbol>
+</svg>
+
 <div class="wrap">
   <header class="top">
     <div class="brand"><span id="shopName">THE CUT</span><small>BARBER SHOP</small></div>
-    <a href="#rewards" class="muted">My Points</a>
+    <a class="pill" href="#rewards">My points</a>
   </header>
 
-  <div id="notfound" class="card hidden"><b>Shop not found</b><p class="muted">Please ask your barber for the correct link.</p></div>
-  <div id="paused" class="card hidden"><b>Rewards are paused</b><p class="muted">Loyalty points for this shop are not available right now.</p></div>
+  <div id="notfound" class="notice hidden"><b>Shop not found</b><p class="muted">Please ask your barber for the correct link.</p></div>
+  <div id="paused" class="notice hidden"><b>Rewards are paused</b><p class="muted">Loyalty points for this shop are not available right now.</p></div>
 
   <div class="hero">
-    <div class="eyebrow">Look sharp. Feel confident.</div>
-    <h1>YOUR STYLE.<br>YOUR RULES.</h1>
-    <p class="muted">Get your haircut, collect loyalty points and unlock a free haircut on your 5th visit.</p>
-    <a class="btn" href="#rewards">COLLECT YOUR POINT</a>
+    <div class="kicker">Barber shop · Loyalty card</div>
+    <h1><span class="ink">Look</span><span class="ink">Sharp.</span><span class="hot">Stay</span><span class="hot">Loyal.</span></h1>
+    <p class="lede">Every haircut earns a stamp. Collect 5 and your next cut is on us.</p>
+    <div class="badge" aria-hidden="true"><div>5 cuts<br>= 1 free<small>HAIRCUT</small></div></div>
+    <a class="btn" href="#rewards">Collect your point</a>
+    <div class="stats">
+      <div class="stat"><b>5</b><span>Visits</span></div>
+      <div class="stat"><b>1</b><span>Free cut</span></div>
+      <div class="stat"><b>0</b><span>Apps needed</span></div>
+    </div>
   </div>
 
   <section id="services">
-    <div class="eyebrow">The experience</div>
-    <h2>Grooming services</h2>
+    <div class="kicker">The menu</div>
+    <h2>Grooming<br>services</h2>
     <p class="muted">Clean cuts. Fresh confidence.</p>
-    <div class="services">
-      <div class="card service"><div class="ic">✂</div><div><b>Haircut</b><p class="muted">A fresh, clean style tailored to you.</p></div></div>
-      <div class="card service"><div class="ic">◒</div><div><b>Beard Trim</b><p class="muted">Sharp lines and a well-groomed finish.</p></div></div>
-      <div class="card service"><div class="ic">✦</div><div><b>Hair + Beard</b><p class="muted">A complete look, finished with care.</p></div></div>
-    </div>
+    <ul class="menu">
+      <li><span class="ico"><svg class="ic"><use href="#i-scissors"/></svg></span><div><span class="t">Haircut</span><span class="d">Fresh, clean style made for you</span></div></li>
+      <li><span class="ico"><svg class="ic"><use href="#i-beard"/></svg></span><div><span class="t">Beard trim</span><span class="d">Sharp lines, neat finish</span></div></li>
+      <li><span class="ico"><svg class="ic"><use href="#i-comb"/></svg></span><div><span class="t">Hair + beard</span><span class="d">The complete look</span></div></li>
+    </ul>
   </section>
 
-  <section id="rewards">
-    <div class="eyebrow">Rewards</div>
-    <h2>Every visit takes you closer</h2>
+  <section id="rewards" class="plain">
+    <div class="kicker">Rewards</div>
+    <h2>Every visit<br>counts</h2>
     <p class="muted">5 visits = 1 free haircut</p>
-    <div class="card">
-      <p id="barberLine" class="eyebrow hidden" style="margin-bottom:6px"></p>
+    <div class="ticket">
+      <p id="barberLine" class="barber-line hidden"></p>
       <label for="phone">Your mobile number</label>
-      <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit number">
-      <button id="checkBtn" class="ghost">VIEW MY CARD</button>
+      <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national">
+      <button id="checkBtn" class="ghost">View my card</button>
 
-      <div id="cardBox" class="hidden">
-        <div class="points"><b id="pts">0</b><span class="muted">/ 5 points</span></div>
-        <div class="dots" id="dots"></div>
-        <p class="muted" id="reward"></p>
+      <div id="cardBox" class="card-box hidden">
+        <div class="count"><b id="pts">0</b><span>/ 5 stamps</span></div>
+        <div class="stamps" id="dots"></div>
+        <p class="muted free" id="reward"></p>
       </div>
 
       <label for="code">Code from your barber</label>
       <input id="code" maxlength="6" placeholder="e.g. K7M2QX" autocapitalize="characters" autocomplete="off">
-      <button id="claimBtn">COLLECT MY POINT</button>
-      <div id="msg" class="msg"></div>
+      <button id="claimBtn">Collect my point</button>
+      <div id="msg" class="msg" role="status" aria-live="polite"></div>
     </div>
   </section>
 
-  <footer>© <span id="shopName2">THE CUT</span> · YOUR STYLE. YOUR REWARDS.<br><br><a href="barber.html" class="muted">Barber login</a></footer>
+  <div class="band">
+    <div class="a">5 visits. 1 free haircut.</div>
+    <div class="b">Your style. Your rewards.</div>
+    <small>© <span id="shopName2">THE CUT</span></small>
+  </div>
+  <footer><a href="barber.html">Barber login</a></footer>
 </div>
 
 <script type="module">
 import { db } from "./firebase-config.js";
 import { doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const DEFAULT_SHOP = "thecut";   // link madhe ?shop= nasel tar he dukan
+const DEFAULT_SHOP = "thecut";   // used when the link has no ?shop=
 const GOAL = 5;
 const params = new URLSearchParams(location.search);
 const shopId = (params.get("shop") || DEFAULT_SHOP).toLowerCase();
 const $ = id => document.getElementById(id);
+const SCISSORS = '<svg class="ic"><use href="#i-scissors"/></svg>';
 // Opened from a barber's own QR: show whose chair this is.
 if (params.get("n")) {
-  $("barberLine").textContent = "✂ Your barber: " + params.get("n").slice(0, 40);
+  $("barberLine").innerHTML = SCISSORS + " ";
+  $("barberLine").append("Your barber: " + params.get("n").slice(0, 40));
   $("barberLine").classList.remove("hidden");
   setTimeout(() => document.getElementById("rewards").scrollIntoView({ behavior: "smooth" }), 400);
 }
@@ -100,11 +120,14 @@ function showCard(points) {
   $("dots").innerHTML = "";
   for (let i = 0; i < GOAL; i++) {
     const d = document.createElement("div");
-    d.className = "dot" + (i < points ? " on" : "");
+    const on = i < points;
+    d.className = "stamp" + (on ? " on" : "");
+    if (on) { d.innerHTML = SCISSORS; d.style.setProperty("--r", [-8, 6, -4, 9, -6][i % 5]); }
+    else d.textContent = String(i + 1);
     $("dots").appendChild(d);
   }
   $("reward").textContent = points >= GOAL
-    ? "🎉 Free haircut unlocked! Show this to your barber."
+    ? "★ Free haircut unlocked! Show this to your barber."
     : `${GOAL - points} more visit(s) for a free haircut.`;
 }
 
@@ -139,7 +162,7 @@ $("claimBtn").onclick = async () => {
     await batch.commit();
     showCard(c.points + 1);
     $("code").value = "";
-    msg("✅ Point added! Thank you for visiting.", true);
+    msg("✓ Point added! Thank you for visiting.", true);
   } catch (e) {
     msg("This code is wrong or already used. Ask your barber for a new code.");
   } finally { $("claimBtn").disabled = false; }
