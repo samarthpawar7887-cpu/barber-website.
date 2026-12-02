@@ -3,36 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
+<meta name="theme-color" content="#e8dcc4">
 <title>Barber Dashboard</title>
 <link rel="stylesheet" href="style.css">
-<style>
-.tabs{display:flex;gap:6px;margin-top:12px}
-.tabs button{flex:1;margin:0;padding:10px 6px;font-size:.78rem;background:transparent;color:var(--text);border:1px solid var(--line)}
-.tabs button.on{background:var(--gold);color:#111;border-color:var(--gold)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.stat{background:#0e0e0e;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
-.stat b{display:block;font-size:1.8rem;color:var(--gold2);line-height:1.2}
-.stat span{font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-.barber-row{cursor:pointer}
-.barber-row .name{font-weight:700}
-.sublist{background:#0e0e0e;border-radius:10px;padding:4px 12px;margin:4px 0 10px}
-.sublist .row{font-size:.88rem;padding:8px 0}
-.rank{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1f1a10;color:var(--gold);font-size:.75rem;font-weight:800;margin-right:8px}
-</style>
 </head>
 <body>
+<!-- icon set: drawn once, used everywhere -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scissors" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="6"/><circle cx="11" cy="36" r="6"/><path d="M16 16 43 35M16 32 43 13"/></symbol>
+  <symbol id="i-beard" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(24 26) scale(1.12) translate(-24 -26)" d="M24 21C28 17 34 16 39 19C42 21 44 24 44 28C41 25.5 38 25 35 26.5C31 28.5 29 32 24 32ZM24 21C20 17 14 16 9 19C6 21 4 24 4 28C7 25.5 10 25 13 26.5C17 28.5 19 32 24 32Z"/></symbol>
+  <symbol id="i-comb" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="40" height="11" rx="3"/><path d="M10 22v14M17 22v14M24 22v14M31 22v14M38 22v14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l5.6 12.2 13.3 1.5-9.9 9 2.8 13.1L24 34l-11.8 6.8 2.8-13.1-9.9-9 13.3-1.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 25l10 10L39 13"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 14v12M24 33v.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24a16 16 0 1 1-4.7-11.3"/><path d="M39 6v10H29"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18l13 13 13-13"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="14" height="14" rx="2"/><rect x="28" y="6" width="14" height="14" rx="2"/><rect x="6" y="28" width="14" height="14" rx="2"/><path d="M28 28h6v6M42 28v.5M28 42h.5M34 42h8v-8"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 41V25M24 41V8M38 41V18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="16" r="7"/><path d="M5 41c0-8 6-13 13-13s13 5 13 13"/><circle cx="35" cy="17" r="5"/><path d="M35 29c5 0 8 5 8 11"/></symbol>
+  <symbol id="i-search" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="12"/><path d="M30 30l12 12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v26M12 21l12 12 12-12M8 42h32"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="17" width="23" height="23" rx="3"/><path d="M10 31V12a3 3 0 0 1 3-3h19"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8H11a3 3 0 0 0-3 3v26a3 3 0 0 0 3 3h8M31 16l8 8-8 8M39 24H17"/></symbol>
+  <symbol id="i-store" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18l3-11h30l3 11M6 18c0 3.3 2.7 6 6 6s6-2.7 6-6c0 3.3 2.7 6 6 6s6-2.7 6-6c0 3.3 2.7 6 6 6s6-2.7 6-6M10 24v18h28V24M20 42V31h8v11"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v32M8 24h32"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h32M28 11l13 13-13 13"/></symbol>
+</svg>
+
 <div class="wrap">
   <header class="top">
     <div class="brand">BARBER<small id="whoLabel">DASHBOARD</small></div>
-    <button id="logoutBtn" class="ghost small hidden">Log out</button>
+    <button id="logoutBtn" class="ghost small hidden"><svg class="ic"><use href="#i-logout"/></svg>Log out</button>
   </header>
 
   <div id="loginBox" class="card">
-    <h2>Barber login</h2>
+    <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-scissors"/></svg></span>Barber login</h2>
     <label for="email">Email</label><input id="email" type="email" autocomplete="username">
     <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">
-    <button id="loginBtn">LOG IN</button>
+    <button id="loginBtn"><svg class="ic"><use href="#i-arrow"/></svg>LOG IN</button>
     <div id="loginMsg" class="msg"></div>
   </div>
 
@@ -40,16 +48,16 @@
     <div class="card">
       <div class="eyebrow" id="shopLabel"></div>
       <div id="shopPick" class="hidden"><label for="shopSel">Shop</label><select id="shopSel"></select></div>
-      <h2>New visit code</h2>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-plus"/></svg></span>New visit code</h2>
       <p class="muted">Make one code per haircut. Each code works only once.</p>
-      <button id="genBtn">GENERATE VISIT CODE</button>
+      <button id="genBtn"><svg class="ic"><use href="#i-scissors"/></svg>GENERATE VISIT CODE</button>
       <div id="codeOut" class="code-big hidden"></div>
       <div id="genMsg" class="msg"></div>
     </div>
 
     <!-- My work: shown to every barber -->
     <div class="card" id="myCard">
-      <h2>My work</h2>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-bars"/></svg></span>My work</h2>
       <p class="muted">Customers who collected a point with your codes.</p>
       <div class="tabs" data-for="my">
         <button data-p="today" class="on">Today</button><button data-p="month">This month</button><button data-p="all">All time</button>
@@ -63,7 +71,7 @@
 
     <!-- Team report: shop manager and owner only -->
     <div class="card hidden" id="teamCard">
-      <h2>Team report</h2>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-users"/></svg></span>Team report</h2>
       <p class="muted">How many customers each barber did. Tap a barber to see the list.</p>
       <div class="tabs" data-for="team">
         <button data-p="today" class="on">Today</button><button data-p="month">This month</button><button data-p="all">All time</button>
@@ -74,32 +82,32 @@
       </div>
       <div id="teamList" style="margin-top:8px"></div>
     </div>
-    <button id="refreshBtn" class="ghost">↻ REFRESH REPORT</button>
+    <button id="refreshBtn" class="ghost"><svg class="ic"><use href="#i-refresh"/></svg>REFRESH REPORT</button>
 
     <div class="card">
-      <h2>Check customer</h2>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-search"/></svg></span>Check customer</h2>
       <label for="cPhone">Mobile number</label>
       <input id="cPhone" inputmode="numeric" maxlength="10">
-      <button id="lookBtn" class="ghost">CHECK POINTS</button>
+      <button id="lookBtn" class="ghost"><svg class="ic"><use href="#i-search"/></svg>CHECK POINTS</button>
       <div id="lookMsg" class="msg"></div>
-      <button id="redeemBtn" class="hidden">GIVE FREE HAIRCUT (−5 POINTS)</button>
+      <button id="redeemBtn" class="hidden"><svg class="ic"><use href="#i-star"/></svg>GIVE FREE HAIRCUT (−5 POINTS)</button>
     </div>
 
     <div class="card">
-      <h2 id="qrTitle">Customer link &amp; QR</h2>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-qr"/></svg></span><span id="qrTitle">Customer link &amp; QR</span></h2>
       <p class="muted" id="qrHelp">Print this QR poster and put it in your shop. Customers scan it to open their points card.</p>
-      <img id="qrImg" alt="QR code poster for your shop" style="width:100%;border-radius:10px;margin-top:12px">
-      <button id="qrBtn">DOWNLOAD QR POSTER</button>
+      <img id="qrImg" alt="QR code poster for your shop">
+      <button id="qrBtn"><svg class="ic"><use href="#i-download"/></svg>DOWNLOAD QR POSTER</button>
       <p class="linkbox" id="custLink"></p>
-      <button id="copyBtn" class="ghost">COPY LINK</button>
+      <button id="copyBtn" class="ghost"><svg class="ic"><use href="#i-copy"/></svg><span>COPY LINK</span></button>
     </div>
 
     <div class="card">
-      <h2>Recent customers</h2>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-users"/></svg></span>Recent customers</h2>
       <div id="recent"></div>
     </div>
   </div>
-  <footer>YOUR STYLE. YOUR REWARDS.</footer>
+  <div class="band"><div class="a">5 visits. 1 free haircut.</div><div class="b">Your style. Your rewards.</div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -291,7 +299,7 @@ function renderTeam() {
     l.append(rk, nm);
     const r = document.createElement("div"); r.className = "right";
     const uniq = new Set(g.visits.map(v => v.phone)).size;
-    r.innerHTML = `<b>${g.visits.length}</b> <span class="muted">haircuts · ${uniq} customers ▾</span>`;
+    r.innerHTML = `<b>${g.visits.length}</b> <span class="muted">haircuts · ${uniq} customers <svg class="ic"><use href="#i-chevron"/></svg></span>`;
     row.append(l, r);
     const sub = document.createElement("div"); sub.className = "sublist hidden";
     visitRows(g.visits, sub);
@@ -329,7 +337,7 @@ $("redeemBtn").onclick = async () => {
   try {
     await updateDoc(doc(db, "shops", shopId, "customers", phone), { points: increment(-5) });
     $("redeemBtn").classList.add("hidden");
-    setMsg("lookMsg", "✅ Free haircut given. 5 points removed.", true);
+    setMsg("lookMsg", "Free haircut given. 5 points removed.", true);
     loadRecent();
   } catch (e) { setMsg("lookMsg", "Could not update points."); }
 };
@@ -339,9 +347,9 @@ $("qrBtn").onclick = () => {
 };
 
 $("copyBtn").onclick = async () => {
-  try { await navigator.clipboard.writeText($("custLink").textContent); $("copyBtn").textContent = "COPIED ✓"; }
-  catch (e) { $("copyBtn").textContent = "Long-press the link to copy"; }
-  setTimeout(() => $("copyBtn").textContent = "COPY LINK", 2000);
+  try { await navigator.clipboard.writeText($("custLink").textContent); $("copyBtn").lastElementChild.textContent = "COPIED"; }
+  catch (e) { $("copyBtn").lastElementChild.textContent = "Long-press the link to copy"; }
+  setTimeout(() => $("copyBtn").lastElementChild.textContent = "COPY LINK", 2000);
 };
 
 async function loadRecent() {
@@ -356,7 +364,8 @@ async function loadRecent() {
       const row = document.createElement("div"); row.className = "row";
       const left = document.createElement("div"); left.textContent = s.id;
       const right = document.createElement("div"); right.className = "right";
-      right.textContent = `${c.points} pt` + (c.points >= 5 ? " 🎉" : "");
+      right.textContent = `${c.points} pt`;
+      if (c.points >= 5) right.insertAdjacentHTML("beforeend", ' <svg class="ic"><use href="#i-star"/></svg>');
       row.append(left, right); $("recent").appendChild(row);
     });
   } catch (e) { $("recent").textContent = "Could not load customers."; }
