@@ -61,6 +61,15 @@
       <h2>Barbers</h2>
       <div class="card" id="barberList"></div>
     </section>
+
+    <section>
+      <h2>Backup</h2>
+      <div class="card">
+        <p class="muted">Download all shops, barbers, customers and visit history as one file. Do this once a week and keep the file in Google Drive.</p>
+        <button id="backupBtn">DOWNLOAD BACKUP</button>
+        <div id="backupMsg" class="msg"></div>
+      </div>
+    </section>
   </div>
   <footer>YOUR STYLE. YOUR REWARDS.</footer>
 </div>
@@ -151,6 +160,29 @@ async function loadShops() {
     const o = document.createElement("option"); o.value = s.id; o.textContent = s.name; $("bShop").appendChild(o);
   }
 }
+
+// Backup: everything in one JSON file.
+$("backupBtn").onclick = async () => {
+  $("backupBtn").disabled = true; setMsg("backupMsg", "Preparing backup…", true);
+  try {
+    const out = { exportedAt: new Date().toISOString(), shops: {}, users: {} };
+    const plain = d => JSON.parse(JSON.stringify(d.data(), (k, v) =>
+      v && typeof v === "object" && typeof v.toDate === "function" ? v.toDate().toISOString() : v));
+    (await getDocs(collection(db, "users"))).forEach(d => out.users[d.id] = plain(d));
+    for (const s of (await getDocs(collection(db, "shops"))).docs) {
+      const shop = { ...plain(s), customers: {}, codes: {} };
+      (await getDocs(collection(db, "shops", s.id, "customers"))).forEach(d => shop.customers[d.id] = plain(d));
+      (await getDocs(collection(db, "shops", s.id, "codes"))).forEach(d => shop.codes[d.id] = plain(d));
+      out.shops[s.id] = shop;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    a.download = "the-cut-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setMsg("backupMsg", "✅ Backup downloaded. Save it in Google Drive.", true);
+  } catch (e) { setMsg("backupMsg", "Could not make the backup."); }
+  finally { $("backupBtn").disabled = false; }
+};
 
 // Deletes a shop with all its customers, codes and barber profiles. Cannot be undone.
 async function deleteShop(s, btn) {
