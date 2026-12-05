@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8dcc4">
+<title>Book an appointment</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .svc{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px dotted #1a1612;cursor:pointer}
+  .svc input{width:24px;height:24px;flex:none;accent-color:#cc3d26;margin:0}
+  .svc .nm{flex:1;font-weight:700;font-size:1.05rem}
+  .svc .pr{font-weight:800;white-space:nowrap}
+  .total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 4px;font-weight:800;font-size:1.2rem}
+  .total b{color:#cc3d26;font-size:1.5rem}
+  .sum{line-height:1.7;font-weight:700}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scissors" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="6"/><circle cx="11" cy="36" r="6"/><path d="M16 16 43 35M16 32 43 13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 25l10 10L39 13"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h32M28 11l13 13-13 13"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span id="shopName">BOOK</span><small>APPOINTMENT</small></div>
+  </header>
+
+  <div id="formBox">
+    <div class="card">
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-scissors"/></svg></span>Choose services</h2>
+      <div id="svcList"><p class="muted">Loading…</p></div>
+      <div class="total"><span>Total</span><b id="total">₹0</b></div>
+    </div>
+
+    <div class="card">
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-arrow"/></svg></span>Your details</h2>
+      <label for="bName">Your name</label><input id="bName" maxlength="60" autocomplete="name">
+      <label for="bPhone">Mobile number</label><input id="bPhone" inputmode="numeric" maxlength="10" autocomplete="tel">
+      <label for="bDate">Date</label><input id="bDate" type="date">
+      <label for="bTime">Time</label><select id="bTime"></select>
+      <button id="bookBtn"><svg class="ic"><use href="#i-check"/></svg>BOOK APPOINTMENT</button>
+      <div id="bookMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <div id="doneBox" class="card hidden">
+    <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-check"/></svg></span>Booked!</h2>
+    <p class="sum" id="doneSum"></p>
+    <p class="muted">To change or cancel, please tell your barber.</p>
+    <button id="againBtn" class="ghost">BOOK ANOTHER</button>
+  </div>
+
+  <div class="band"><div class="a">Look sharp.</div><div class="b">Stay loyal.</div></div>
+</div>
+
+<script type="module">
+import { db } from "./firebase-config.js";
+import { doc, getDoc, collection, getDocs, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ---- change these if the shop timings are different ---- */
+const OPEN_HOUR = 9, CLOSE_HOUR = 21, STEP_MIN = 30;
+const DEFAULT_SHOP = "thecut";
+
+const $ = id => document.getElementById(id);
+const shopId = (new URLSearchParams(location.search).get("shop") || DEFAULT_SHOP).toLowerCase();
+let services = [];
+
+function setMsg(text, ok) { $("bookMsg").textContent = text; $("bookMsg").className = "msg " + (ok ? "ok" : "err"); }
+const pad = n => String(n).padStart(2, "0");
+const dateStr = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+function label12(h, m) { const ap = h >= 12 ? "PM" : "AM"; return ((h + 11) % 12 + 1) + ":" + pad(m) + " " + ap; }
+
+async function loadShop() {
+  try {
+    const s = await getDoc(doc(db, "shops", shopId));
+    if (!s.exists()) { $("svcList").innerHTML = '<p class="muted">This shop link is not valid.</p>'; $("bookBtn").disabled = true; return; }
+    $("shopName").textContent = s.data().name || "BOOK";
+    document.title = (s.data().name || "Book") + " — Appointment";
+    if (s.data().active === false) { setMsg("Bookings are paused for this shop."); $("bookBtn").disabled = true; }
+  } catch (e) { setMsg("Could not connect. Check your internet."); }
+  try {
+    const snap = await getDocs(collection(db, "shops", shopId, "services"));
+    services = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => s.active !== false)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+    renderServices();
+  } catch (e) { $("svcList").innerHTML = '<p class="muted">Could not load services.</p>'; }
+}
+
+function renderServices() {
+  const box = $("svcList"); box.innerHTML = "";
+  if (!services.length) { box.innerHTML = '<p class="muted">No services added yet. Please ask your barber.</p>'; return; }
+  services.forEach(s => {
+    const row = document.createElement("label"); row.className = "svc";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.dataset.id = s.id;
+    cb.onchange = updateTotal;
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = s.name;
+    const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = "₹" + s.price;
+    row.append(cb, nm, pr); box.appendChild(row);
+  });
+}
+const picked = () => services.filter(s => document.querySelector('input[data-id="' + s.id + '"]')?.checked);
+function updateTotal() { $("total").textContent = "₹" + picked().reduce((t, s) => t + Number(s.price || 0), 0); }
+
+function buildTimes() {
+  const sel = $("bTime"); const d = $("bDate").value; sel.innerHTML = "";
+  const now = new Date(); const isToday = d === dateStr(now);
+  for (let mins = OPEN_HOUR * 60; mins < CLOSE_HOUR * 60; mins += STEP_MIN) {
+    const h = Math.floor(mins / 60), m = mins % 60;
+    if (isToday && (h * 60 + m) <= now.getHours() * 60 + now.getMinutes()) continue;
+    const o = document.createElement("option"); o.value = pad(h) + ":" + pad(m); o.textContent = label12(h, m);
+    sel.appendChild(o);
+  }
+  if (!sel.options.length) { const o = document.createElement("option"); o.textContent = "No times left today"; o.value = ""; sel.appendChild(o); }
+}
+
+function initDate() {
+  const today = dateStr(new Date());
+  $("bDate").min = today; $("bDate").value = today;
+  $("bDate").onchange = buildTimes; buildTimes();
+}
+
+$("bookBtn").onclick = async () => {
+  const name = $("bName").value.trim(), phone = $("bPhone").value.trim();
+  const date = $("bDate").value, time = $("bTime").value, chosen = picked();
+  if (!chosen.length) return setMsg("Choose at least one service.");
+  if (name.length < 2) return setMsg("Enter your name.");
+  if (!/^[0-9]{10}$/.test(phone)) return setMsg("Enter a valid 10-digit mobile number.");
+  if (!date || date < dateStr(new Date())) return setMsg("Choose a valid date.");
+  if (!time) return setMsg("Choose a time.");
+  const total = chosen.reduce((t, s) => t + Number(s.price || 0), 0);
+  $("bookBtn").disabled = true; setMsg("Booking…", true);
+  try {
+    // One document per date+time. A second booking for the same time is refused by the database.
+    await setDoc(doc(db, "shops", shopId, "bookings", date + "_" + time), {
+      name, phone, date, time, total, status: "confirmed",
+      services: chosen.map(s => ({ name: s.name, price: Number(s.price || 0) })),
+      createdAt: serverTimestamp()
+    });
+    const [h, m] = time.split(":").map(Number);
+    const nice = new Date(date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+    $("doneSum").textContent = "";
+    [name, nice + ", " + label12(h, m), chosen.map(s => s.name).join(" + "), "Total: ₹" + total].forEach(t => {
+      const p = document.createElement("div"); p.textContent = t; $("doneSum").appendChild(p);
+    });
+    $("formBox").classList.add("hidden"); $("doneBox").classList.remove("hidden"); window.scrollTo(0, 0);
+  } catch (e) {
+    setMsg("This time is already booked or not available. Please pick another time.");
+  } finally { $("bookBtn").disabled = false; }
+};
+
+$("againBtn").onclick = () => {
+  $("doneBox").classList.add("hidden"); $("formBox").classList.remove("hidden");
+  document.querySelectorAll('#svcList input').forEach(c => c.checked = false);
+  updateTotal(); setMsg(""); initDate();
+};
+
+initDate(); loadShop();
+</script>
+</body>
+</html>

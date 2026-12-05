@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8dcc4">
+<title>Bookings & Services</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .srow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:2px dotted #1a1612;flex-wrap:wrap}
+  .srow .nm{flex:1 1 100px;font-weight:800}
+  .srow input{width:90px;margin:0}
+  .srow.off .nm{opacity:.45;text-decoration:line-through}
+  .srow button{width:auto;padding:8px 12px;margin:0}
+  .addrow{display:flex;gap:8px;margin-top:12px}
+  .addrow input{margin:0}
+  .addrow #nsName{flex:1}.addrow #nsPrice{width:90px}
+  .dayhd{margin:16px 0 4px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#cc3d26}
+  .bk{padding:12px 0;border-bottom:2px dotted #1a1612}
+  .bk .t{font-weight:800;font-size:1.15rem}
+  .bk .who{font-weight:700}
+  .bk .sv{opacity:.8}
+  .bk .acts{display:flex;gap:8px;margin-top:8px}
+  .bk .acts a,.bk .acts button{flex:1;text-align:center;width:auto;margin:0;padding:10px 12px;text-decoration:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scissors" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="6"/><circle cx="11" cy="36" r="6"/><path d="M16 16 43 35M16 32 43 13"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v32M8 24h32"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8H11a3 3 0 0 0-3 3v26a3 3 0 0 0 3 3h8M31 16l8 8-8 8M39 24H17"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h32M28 11l13 13-13 13"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24a16 16 0 1 1-4.7-11.3"/><path d="M39 6v10H29"/></symbol>
+  <symbol id="i-users" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="16" r="7"/><path d="M5 41c0-8 6-13 13-13s13 5 13 13"/><circle cx="35" cy="17" r="5"/><path d="M35 29c5 0 8 5 8 11"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">BOOKINGS<small id="whoLabel">BARBER</small></div>
+    <button id="logoutBtn" class="ghost small hidden"><svg class="ic"><use href="#i-logout"/></svg>Log out</button>
+  </header>
+
+  <div id="loginBox" class="card">
+    <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-scissors"/></svg></span>Barber login</h2>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username">
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">
+    <button id="loginBtn"><svg class="ic"><use href="#i-arrow"/></svg>LOG IN</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div class="card">
+      <div class="eyebrow" id="shopLabel"></div>
+      <div id="shopPick" class="hidden"><label for="shopSel">Shop</label><select id="shopSel"></select></div>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-users"/></svg></span>Appointments</h2>
+      <div class="tabs" id="bkTabs"><button data-p="up" class="on">Upcoming</button><button data-p="past">Past</button></div>
+      <div id="bkList"></div>
+      <button id="refreshBtn" class="ghost"><svg class="ic"><use href="#i-refresh"/></svg>REFRESH</button>
+    </div>
+
+    <div class="card">
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-scissors"/></svg></span>Services &amp; prices</h2>
+      <p class="muted">Customers see these when they book. Turn a service OFF to hide it.</p>
+      <div id="svcList"></div>
+      <div class="addrow">
+        <input id="nsName" placeholder="New service (e.g. Facial)" maxlength="40">
+        <input id="nsPrice" placeholder="₹ Price" inputmode="numeric" maxlength="6">
+      </div>
+      <button id="addBtn"><svg class="ic"><use href="#i-plus"/></svg>ADD SERVICE</button>
+      <div id="svcMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-arrow"/></svg></span>Booking link</h2>
+      <p class="muted">Send this link to customers on WhatsApp.</p>
+      <p class="linkbox" id="bkLink"></p>
+      <button id="copyBtn" class="ghost"><span>COPY LINK</span></button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+let shopId = null, me = null, isAdmin = false, tab = "up";
+
+const pad = n => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+function t12(t) { const [h, m] = t.split(":").map(Number); return ((h + 11) % 12 + 1) + ":" + pad(m) + " " + (h >= 12 ? "PM" : "AM"); }
+function setMsg(id, text, ok) { $(id).textContent = text; $(id).className = "msg " + (ok ? "ok" : "err"); }
+function dayLabel(ds) {
+  const d = new Date(ds + "T00:00:00"), t = new Date(); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((d - t) / 86400000);
+  const nice = d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  return diff === 0 ? "Today · " + nice : diff === 1 ? "Tomorrow · " + nice : nice;
+}
+
+/* ---------- login (same accounts as the barber dashboard) ---------- */
+$("loginBtn").onclick = async () => {
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch (e) { setMsg("loginMsg", "Wrong email or password."); }
+};
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    $("loginBox").classList.remove("hidden"); $("dash").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
+    return;
+  }
+  try {
+    const u = await getDoc(doc(db, "users", user.uid));
+    me = u.exists() ? u.data() : null;
+    isAdmin = !!me && me.role === "admin";
+    if (isAdmin) {
+      const snap = await getDocs(collection(db, "shops"));
+      $("shopSel").innerHTML = "";
+      snap.forEach(s => { const o = document.createElement("option"); o.value = s.id; o.textContent = s.data().name; $("shopSel").appendChild(o); });
+      if (!snap.size) { setMsg("loginMsg", "No shops yet. Add one in the admin page."); return; }
+      $("shopPick").classList.remove("hidden");
+      $("shopSel").onchange = () => setShop($("shopSel").value);
+      shopId = $("shopSel").value;
+    } else if (me && me.role === "barber" && me.active) {
+      shopId = me.shopId;
+    } else {
+      setMsg("loginMsg", "Your access is turned off. Contact the owner.");
+      await signOut(auth); return;
+    }
+    $("whoLabel").textContent = isAdmin ? "OWNER" : (me.name || "BARBER").toUpperCase();
+    $("loginBox").classList.add("hidden"); $("dash").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+    setShop(shopId);
+  } catch (e) { setMsg("loginMsg", "Could not load your account."); }
+});
+
+async function setShop(id) {
+  shopId = id;
+  const s = await getDoc(doc(db, "shops", id)); const d = s.data() || {};
+  $("shopLabel").textContent = d.name || id;
+  $("bkLink").textContent = new URL("booking.html?shop=" + encodeURIComponent(id), location.href).href;
+  loadServices(); loadBookings();
+}
+
+/* ---------- services & prices ---------- */
+async function loadServices() {
+  const box = $("svcList"); box.textContent = "Loading…";
+  try {
+    const snap = await getDocs(collection(db, "shops", shopId, "services"));
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order || 0) - (b.order || 0));
+    box.innerHTML = "";
+    if (!list.length) { box.innerHTML = '<p class="muted" style="padding:8px 0">No services yet. Add Haircut, Beard etc. below.</p>'; return; }
+    list.forEach(s => {
+      const row = document.createElement("div"); row.className = "srow" + (s.active === false ? " off" : "");
+      const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = s.name;
+      const pr = document.createElement("input"); pr.value = s.price; pr.inputMode = "numeric"; pr.maxLength = 6; pr.setAttribute("aria-label", "Price");
+      pr.onchange = async () => {
+        const v = Number(pr.value);
+        if (!Number.isFinite(v) || v < 0 || v > 100000) { pr.value = s.price; return setMsg("svcMsg", "Enter a valid price."); }
+        try { await updateDoc(doc(db, "shops", shopId, "services", s.id), { price: v }); s.price = v; setMsg("svcMsg", s.name + " price saved.", true); }
+        catch (e) { setMsg("svcMsg", "Could not save."); }
+      };
+      const tg = document.createElement("button"); tg.className = "ghost small"; tg.textContent = s.active === false ? "OFF" : "ON";
+      tg.onclick = async () => { try { await updateDoc(doc(db, "shops", shopId, "services", s.id), { active: s.active === false }); loadServices(); } catch (e) { setMsg("svcMsg", "Could not save."); } };
+      const del = document.createElement("button"); del.className = "ghost small"; del.textContent = "✕"; del.setAttribute("aria-label", "Delete");
+      del.onclick = async () => { if (!confirm("Delete " + s.name + "?")) return; try { await deleteDoc(doc(db, "shops", shopId, "services", s.id)); loadServices(); } catch (e) { setMsg("svcMsg", "Could not delete."); } };
+      row.append(nm, pr, tg, del); box.appendChild(row);
+    });
+  } catch (e) { box.textContent = "Could not load services."; }
+}
+
+$("addBtn").onclick = async () => {
+  const name = $("nsName").value.trim(), price = Number($("nsPrice").value);
+  if (name.length < 2) return setMsg("svcMsg", "Enter the service name.");
+  if (!Number.isFinite(price) || price < 0 || price > 100000 || $("nsPrice").value.trim() === "") return setMsg("svcMsg", "Enter the price.");
+  try {
+    await addDoc(collection(db, "shops", shopId, "services"), { name, price, active: true, order: Date.now() });
+    $("nsName").value = ""; $("nsPrice").value = ""; setMsg("svcMsg", name + " added.", true); loadServices();
+  } catch (e) { setMsg("svcMsg", "Could not add. Check Firebase rules."); }
+};
+
+/* ---------- bookings ---------- */
+async function loadBookings() {
+  const box = $("bkList"); box.textContent = "Loading…";
+  try {
+    const col = collection(db, "shops", shopId, "bookings");
+    const q = tab === "up"
+      ? query(col, where("date", ">=", todayStr()), orderBy("date"), limit(200))
+      : query(col, where("date", "<", todayStr()), orderBy("date", "desc"), limit(100));
+    const snap = await getDocs(q);
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => tab === "up" ? (a.date + a.time).localeCompare(b.date + b.time) : (b.date + b.time).localeCompare(a.date + a.time));
+    box.innerHTML = "";
+    if (!list.length) { box.innerHTML = '<p class="muted" style="padding:10px 0">' + (tab === "up" ? "No upcoming appointments." : "No past appointments.") + "</p>"; return; }
+    let lastDate = "";
+    list.forEach(b => {
+      if (b.date !== lastDate) { lastDate = b.date; const h = document.createElement("div"); h.className = "dayhd"; h.textContent = dayLabel(b.date); box.appendChild(h); }
+      const card = document.createElement("div"); card.className = "bk";
+      const t = document.createElement("div"); t.className = "t"; t.textContent = t12(b.time) + " · ₹" + b.total;
+      const who = document.createElement("div"); who.className = "who"; who.textContent = b.name + " · " + b.phone;
+      const sv = document.createElement("div"); sv.className = "sv"; sv.textContent = (b.services || []).map(s => s.name).join(" + ");
+      card.append(t, who, sv);
+      if (tab === "up") {
+        const acts = document.createElement("div"); acts.className = "acts";
+        const call = document.createElement("a"); call.className = "ghost"; call.textContent = "CALL"; call.href = "tel:" + b.phone;
+        call.setAttribute("role", "button");
+        const cancel = document.createElement("button"); cancel.className = "ghost"; cancel.textContent = "CANCEL";
+        cancel.onclick = async () => {
+          if (!confirm("Cancel " + b.name + "'s appointment?")) return;
+          try { await deleteDoc(doc(db, "shops", shopId, "bookings", b.id)); loadBookings(); } catch (e) { alert("Could not cancel."); }
+        };
+        acts.append(call, cancel); card.appendChild(acts);
+      }
+      box.appendChild(card);
+    });
+  } catch (e) { box.textContent = "Could not load appointments."; }
+}
+$("bkTabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-p]"); if (!b) return;
+  $("bkTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  tab = b.dataset.p; loadBookings();
+});
+$("refreshBtn").onclick = loadBookings;
+$("copyBtn").onclick = async () => {
+  const s = $("copyBtn").firstElementChild;
+  try { await navigator.clipboard.writeText($("bkLink").textContent); s.textContent = "COPIED"; } catch (e) { s.textContent = "Long-press the link to copy"; }
+  setTimeout(() => s.textContent = "COPY LINK", 2000);
+};
+</script>
+</body>
+</html>
