@@ -1,0 +1,86 @@
+/* THE CUT — dark & gold dashboard theme (barber.html, admin.html). Loaded after style.css. */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap");
+:root{
+  --bg:#0f0d0a; --card:#1a1611; --card2:#221d16; --text:#f4efe4; --ink:#f4efe4; --muted:#a39882; --line:#3a3226;
+  --gold:#d4a24c; --gold2:#e8c27a; --red:#d4a24c; --green:#6fcf8e; --navy:#d4a24c;
+  --display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+body{background:var(--bg);color:var(--text);padding-bottom:78px}
+body::before{display:none}
+.top{border-bottom:1px solid var(--line)}
+.top::after{display:none}
+.top{margin-bottom:18px;padding:16px 0 14px}
+.brand{font-family:var(--display);font-weight:700;letter-spacing:.1em;color:var(--text)}
+.brand small{color:var(--gold);letter-spacing:.3em}
+.top a.pill{border:1px solid var(--gold);color:var(--gold);border-radius:20px}
+h1,h2,h3,section h2,.card h2{font-family:var(--display);font-weight:700;text-transform:none;letter-spacing:0;color:var(--text)}
+h2{font-size:24px}section h2{font-size:26px}.card h2{font-size:22px}
+section{border-bottom:0;padding:18px 0}
+.eyebrow,.kicker{color:var(--gold)}
+.card,.notice,.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.notice b{font-family:var(--display);text-transform:none;font-size:20px}
+.row{border-bottom:1px solid var(--line)}
+.sublist{background:var(--card2);border:1px solid var(--line);border-radius:10px}
+.ico{border-color:var(--gold)!important;color:var(--gold);background:transparent!important;box-shadow:none!important}
+label{color:var(--gold)}
+input,select{border-bottom:1px solid var(--line);color:var(--text);font-family:var(--body)}
+select{border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+input:focus,select:focus{border-color:var(--gold);background:rgba(212,162,76,.06)}
+input::placeholder{color:#6f6553}
+:focus-visible{outline-color:var(--gold)}
+.btn,button{background:var(--gold);color:#1a1208;border:0;border-radius:12px;box-shadow:none;font-family:var(--body);font-weight:800;font-size:15px;letter-spacing:.08em}
+.btn:active,button:active{transform:scale(.98);box-shadow:none}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);box-shadow:none}
+button.small,button.small.ghost{box-shadow:none;border-radius:10px;font-size:13px;padding:8px 12px}
+.tabs button{border:1px solid var(--line);color:var(--muted);background:transparent;border-radius:20px;font-weight:700;letter-spacing:.04em;text-transform:none}
+.tabs button.on{background:var(--gold);color:#1a1208;border-color:var(--gold)}
+.msg.ok{color:var(--green)}.msg.err{color:#ff8a70}
+.code-big{color:var(--gold2);border:1px dashed var(--gold);background:rgba(212,162,76,.07);border-radius:12px}
+.tag{border-radius:20px}.tag.off{color:#ff8a70}.tag.on{color:var(--green)}
+#qrImg{border:1px solid var(--line);border-radius:12px}
+.stat{transform:none;padding:14px}
+.stat:nth-child(2){background:var(--card);color:var(--text);transform:none}
+.stat b{font-family:var(--display);font-weight:700;color:var(--gold2)}
+.stat span{color:var(--muted)}
+.rank{border-color:var(--gold);color:var(--gold)}
+.band{background:#000;color:var(--gold);border-top:1px solid var(--gold)}
+.band .a,.band .b{color:var(--gold)}
+.linkbox{color:var(--muted)}
+#shopList .row button,#barberList .row button{border-radius:10px}
+
+/* hero banner */
+.welcome{margin:4px 0 14px}
+.welcome small{display:block;color:var(--muted);font-size:14px}
+.welcome b{font-family:var(--display);font-size:30px;font-weight:700;color:var(--text);line-height:1.1}
+.hero-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;padding:26px 20px;margin-bottom:14px;text-align:center;
+  background:linear-gradient(135deg,#0b0907 55%,#2a2114);}
+.hero-card::before{content:"";position:absolute;left:-30px;top:-20px;width:60px;height:160px;transform:rotate(25deg);background:linear-gradient(90deg,var(--gold) 0 14px,transparent 14px 28px,var(--gold) 28px 34px,transparent 34px);opacity:.55}
+.hero-card h1{font-family:var(--display);font-size:clamp(34px,11vw,48px);font-weight:700;letter-spacing:.04em;margin:0 0 8px;line-height:1;text-transform:uppercase;color:var(--text)}
+.hero-card p{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:0}
+.hero-card .sub{margin-top:8px;font-size:14px;letter-spacing:0;text-transform:none;color:var(--text)}
+
+/* KPI tiles */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:left}
+.kpi .ic{font-size:22px;color:var(--gold)}
+.kpi b{display:block;font-family:var(--display);font-size:30px;line-height:1.1;color:var(--text);margin-top:6px}
+.kpi span{display:block;font-size:11px;color:var(--muted);line-height:1.25}
+
+/* chart + activity */
+.chart{display:flex;align-items:flex-end;gap:10px;height:130px;margin-top:14px;padding:0 4px;border-bottom:1px solid var(--line)}
+.chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.chart .bar{width:100%;max-width:38px;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:6px 6px 0 0;min-height:3px}
+.chart .v{font-size:12px;font-weight:800;color:var(--gold2);margin-bottom:3px}
+.chart-l{display:flex;gap:10px;padding:6px 4px 0}
+.chart-l span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.act{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.act:last-child{border:0}
+.act .dot{width:32px;height:32px;border-radius:50%;background:var(--card2);border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);flex:none}
+.act .t{margin-left:auto;color:var(--muted);font-size:12px;text-align:right;flex:none}
+
+/* bottom nav (sidebar on a phone) */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:#000;border-top:1px solid var(--gold);padding-bottom:env(safe-area-inset-bottom)}
+.dock a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:11px;padding:9px 2px 8px}
+.dock a .ic{display:block;margin:0 auto 2px;font-size:20px;color:var(--gold)}
+.dock a:active{background:var(--card2)}
