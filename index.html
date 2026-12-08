@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8dcc4">
+<title>THE CUT — Barber Shop</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- icon set: drawn once, used everywhere -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scissors" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="6"/><circle cx="11" cy="36" r="6"/><path d="M16 16 43 35M16 32 43 13"/></symbol>
+  <symbol id="i-beard" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(24 26) scale(1.12) translate(-24 -26)" d="M24 21C28 17 34 16 39 19C42 21 44 24 44 28C41 25.5 38 25 35 26.5C31 28.5 29 32 24 32ZM24 21C20 17 14 16 9 19C6 21 4 24 4 28C7 25.5 10 25 13 26.5C17 28.5 19 32 24 32Z"/></symbol>
+  <symbol id="i-comb" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="40" height="11" rx="3"/><path d="M10 22v14M17 22v14M24 22v14M31 22v14M38 22v14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l5.6 12.2 13.3 1.5-9.9 9 2.8 13.1L24 34l-11.8 6.8 2.8-13.1-9.9-9 13.3-1.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 25l10 10L39 13"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 14v12M24 33v.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24a16 16 0 1 1-4.7-11.3"/><path d="M39 6v10H29"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18l13 13 13-13"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="14" height="14" rx="2"/><rect x="28" y="6" width="14" height="14" rx="2"/><rect x="6" y="28" width="14" height="14" rx="2"/><path d="M28 28h6v6M42 28v.5M28 42h.5M34 42h8v-8"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 41V25M24 41V8M38 41V18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="16" r="7"/><path d="M5 41c0-8 6-13 13-13s13 5 13 13"/><circle cx="35" cy="17" r="5"/><path d="M35 29c5 0 8 5 8 11"/></symbol>
+  <symbol id="i-search" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="12"/><path d="M30 30l12 12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v26M12 21l12 12 12-12M8 42h32"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="17" width="23" height="23" rx="3"/><path d="M10 31V12a3 3 0 0 1 3-3h19"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8H11a3 3 0 0 0-3 3v26a3 3 0 0 0 3 3h8M31 16l8 8-8 8M39 24H17"/></symbol>
+  <symbol id="i-store" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18l3-11h30l3 11M6 18c0 3.3 2.7 6 6 6s6-2.7 6-6c0 3.3 2.7 6 6 6s6-2.7 6-6c0 3.3 2.7 6 6 6s6-2.7 6-6M10 24v18h28V24M20 42V31h8v11"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v32M8 24h32"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h32M28 11l13 13-13 13"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span id="shopName">THE CUT</span><small>BARBER SHOP</small></div>
+    <a class="pill" href="#rewards">My points</a>
+  </header>
+
+  <div id="notfound" class="notice hidden"><b>Shop not found</b><p class="muted">Please ask your barber for the correct link.</p></div>
+  <div id="paused" class="notice hidden"><b>Rewards are paused</b><p class="muted">Loyalty points for this shop are not available right now.</p></div>
+
+  <div class="hero">
+    <div class="kicker">Barber shop · Loyalty card</div>
+    <h1><span class="ink">Look</span><span class="ink">Sharp.</span><span class="hot">Stay</span><span class="hot">Loyal.</span></h1>
+    <p class="lede">Every haircut earns a stamp. Collect 5 and your next cut is on us.</p>
+    <div class="badge" aria-hidden="true"><div>5 cuts<br>= 1 free<small>HAIRCUT</small></div></div>
+    <a class="btn" href="#rewards">Collect your point</a>
+    <div class="stats">
+      <div class="stat"><b>5</b><span>Visits</span></div>
+      <div class="stat"><b>1</b><span>Free cut</span></div>
+      <div class="stat"><b>0</b><span>Apps needed</span></div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="kicker">The menu</div>
+    <h2>Grooming<br>services</h2>
+    <p class="muted">Clean cuts. Fresh confidence.</p>
+    <ul class="menu" id="menuList"></ul>
+  </section>
+
+  <section id="rewards" class="plain">
+    <div class="kicker">Rewards</div>
+    <h2>Every visit<br>counts</h2>
+    <p class="muted">5 visits = 1 free haircut</p>
+    <div class="ticket">
+      <p id="barberLine" class="barber-line hidden"></p>
+      <label for="cname">Your name</label>
+      <input id="cname" maxlength="30" placeholder="e.g. Rahul" autocomplete="given-name">
+      <label for="phone">Your mobile number</label>
+      <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national">
+      <button id="checkBtn" class="ghost">View my card</button>
+
+      <div id="cardBox" class="card-box hidden">
+        <div class="count"><b id="pts">0</b><span>/ 5 stamps</span></div>
+        <div class="stamps" id="dots"></div>
+        <p class="muted free" id="reward"></p>
+      </div>
+
+      <label for="code">Code from your barber</label>
+      <input id="code" maxlength="6" placeholder="e.g. K7M2QX" autocapitalize="characters" autocomplete="off">
+      <button id="claimBtn">Collect my point</button>
+      <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="a">5 visits. 1 free haircut.</div>
+    <div class="b">Your style. Your rewards.</div>
+    <small>© <span id="shopName2">THE CUT</span></small>
+  </div>
+  <footer><a href="barber.html">Barber login</a></footer>
+</div>
+
+<script type="module">
+import { db } from "./firebase-config.js";
+import { doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const DEFAULT_SHOP = "thecut";   // used when the link has no ?shop=
+const GOAL = 5;
+const params = new URLSearchParams(location.search);
+const shopId = (params.get("shop") || DEFAULT_SHOP).toLowerCase();
+const $ = id => document.getElementById(id);
+const SCISSORS = '<svg class="ic"><use href="#i-scissors"/></svg>';
+const STAR = '<svg class="ic"><use href="#i-star"/></svg>';
+// Opened from a barber's own QR: show whose chair this is.
+if (params.get("n")) {
+  $("barberLine").innerHTML = SCISSORS + " ";
+  $("barberLine").append("Your barber: " + params.get("n").slice(0, 40));
+  $("barberLine").classList.remove("hidden");
+  setTimeout(() => document.getElementById("rewards").scrollIntoView({ behavior: "smooth" }), 400);
+}
+let shopOk = false;
+
+function msg(text, ok) { $("msg").textContent = text; $("msg").className = "msg " + (ok ? "ok" : "err"); }
+const validPhone = p => /^[0-9]{10}$/.test(p);
+
+async function loadShop() {
+  try {
+    const s = await getDoc(doc(db, "shops", shopId));
+    if (!s.exists()) { $("notfound").classList.remove("hidden"); return; }
+    const d = s.data();
+    $("shopName").textContent = d.name;
+    $("shopName2").textContent = d.name;
+    document.title = d.name + " — Barber Shop";
+    if (!d.active) { $("paused").classList.remove("hidden"); return; }
+    renderMenu(d.services);
+    shopOk = true;
+  } catch (e) { msg("Could not connect. Check your internet."); }
+}
+
+const DEFAULT_SERVICES = [
+  { name: "Haircut", price: "" }, { name: "Beard trim", price: "" }, { name: "Hair + beard", price: "" }
+];
+function renderMenu(list) {
+  const items = (Array.isArray(list) && list.length ? list : DEFAULT_SERVICES).filter(x => x && x.name && x.active !== false);
+  const ul = $("menuList"); ul.innerHTML = "";
+  for (const it of items) {
+    const n = String(it.name).toLowerCase();
+    const icon = /beard|shave|dadhi|दाढ़ी|दाढी/.test(n) && !/hair|cut|केस/.test(n) ? "beard"
+               : /\+|&|combo|both|hair.*beard|beard.*hair/.test(n) ? "comb"
+               : /hair|cut|केस/.test(n) ? "scissors" : "comb";
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="ico"><svg class="ic"><use href="#i-${icon}"/></svg></span><div><span class="t"></span></div><b class="pr"></b>`;
+    li.querySelector(".t").textContent = it.name;
+    const pr = li.querySelector(".pr");
+    if (it.price !== "" && it.price != null) pr.textContent = "₹" + it.price; else pr.remove();
+    ul.appendChild(li);
+  }
+}
+
+function showCard(points) {
+  $("cardBox").classList.remove("hidden");
+  $("pts").textContent = Math.min(points, GOAL);
+  $("dots").innerHTML = "";
+  for (let i = 0; i < GOAL; i++) {
+    const d = document.createElement("div");
+    const on = i < points;
+    d.className = "stamp" + (on ? " on" : "");
+    if (on) { d.innerHTML = SCISSORS; d.style.setProperty("--r", [-8, 6, -4, 9, -6][i % 5]); }
+    else d.textContent = String(i + 1);
+    $("dots").appendChild(d);
+  }
+  $("reward").textContent = points >= GOAL
+    ? "Free haircut unlocked! Show this to your barber."
+    : `${GOAL - points} more visit(s) for a free haircut.`;
+  if (points >= GOAL) $("reward").insertAdjacentHTML("afterbegin", STAR + " ");
+}
+
+async function getCustomer(phone) {
+  const s = await getDoc(doc(db, "shops", shopId, "customers", phone));
+  return s.exists() ? s.data() : { points: 0, visits: 0 };
+}
+
+$("checkBtn").onclick = async () => {
+  const phone = $("phone").value.trim();
+  if (!validPhone(phone)) return msg("Enter a valid 10-digit mobile number.");
+  try { const c = await getCustomer(phone); if (c.name && !$("cname").value.trim()) $("cname").value = c.name; showCard(c.points); msg(""); }
+  catch (e) { msg("Could not load your card."); }
+};
+
+$("claimBtn").onclick = async () => {
+  const phone = $("phone").value.trim();
+  const code = $("code").value.trim().toUpperCase();
+  if (!shopOk) return msg("Rewards are not available for this shop right now.");
+  if (!validPhone(phone)) return msg("Enter a valid 10-digit mobile number.");
+  const existing = $("cname").value.trim();
+  if (!existing) return msg("Please enter your name.");
+  if (!/^[A-Z0-9]{6}$/.test(code)) return msg("Enter the 6-character code from your barber.");
+  $("claimBtn").disabled = true;
+  try {
+    const c = await getCustomer(phone);
+    const batch = writeBatch(db);
+    const data = { points: c.points + 1, visits: (c.visits || 0) + 1, lastCode: code, lastVisit: serverTimestamp() };
+    const nm = $("cname").value.trim() || c.name || "";
+    if (nm) data.name = nm.slice(0, 30);
+    batch.set(doc(db, "shops", shopId, "customers", phone), data);
+    batch.update(doc(db, "shops", shopId, "codes", code), {
+      used: true, usedBy: phone, usedAt: serverTimestamp()
+    });
+    await batch.commit();
+    showCard(c.points + 1);
+    $("code").value = "";
+    msg("Point added! Thank you for visiting.", true);
+  } catch (e) {
+    msg("This code is wrong or already used. Ask your barber for a new code.");
+  } finally { $("claimBtn").disabled = false; }
+};
+
+loadShop();
+</script>
+</body>
+</html>
