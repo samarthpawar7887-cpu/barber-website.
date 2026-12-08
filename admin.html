@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d0a">
+<title>Owner Admin</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dash.css">
+</head>
+<body>
+<!-- icon set: drawn once, used everywhere -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scissors" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="6"/><circle cx="11" cy="36" r="6"/><path d="M16 16 43 35M16 32 43 13"/></symbol>
+  <symbol id="i-beard" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(24 26) scale(1.12) translate(-24 -26)" d="M24 21C28 17 34 16 39 19C42 21 44 24 44 28C41 25.5 38 25 35 26.5C31 28.5 29 32 24 32ZM24 21C20 17 14 16 9 19C6 21 4 24 4 28C7 25.5 10 25 13 26.5C17 28.5 19 32 24 32Z"/></symbol>
+  <symbol id="i-comb" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="40" height="11" rx="3"/><path d="M10 22v14M17 22v14M24 22v14M31 22v14M38 22v14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l5.6 12.2 13.3 1.5-9.9 9 2.8 13.1L24 34l-11.8 6.8 2.8-13.1-9.9-9 13.3-1.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 25l10 10L39 13"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 14v12M24 33v.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24a16 16 0 1 1-4.7-11.3"/><path d="M39 6v10H29"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18l13 13 13-13"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="14" height="14" rx="2"/><rect x="28" y="6" width="14" height="14" rx="2"/><rect x="6" y="28" width="14" height="14" rx="2"/><path d="M28 28h6v6M42 28v.5M28 42h.5M34 42h8v-8"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 41V25M24 41V8M38 41V18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="16" r="7"/><path d="M5 41c0-8 6-13 13-13s13 5 13 13"/><circle cx="35" cy="17" r="5"/><path d="M35 29c5 0 8 5 8 11"/></symbol>
+  <symbol id="i-search" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="12"/><path d="M30 30l12 12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v26M12 21l12 12 12-12M8 42h32"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="17" width="23" height="23" rx="3"/><path d="M10 31V12a3 3 0 0 1 3-3h19"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8H11a3 3 0 0 0-3 3v26a3 3 0 0 0 3 3h8M31 16l8 8-8 8M39 24H17"/></symbol>
+  <symbol id="i-store" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18l3-11h30l3 11M6 18c0 3.3 2.7 6 6 6s6-2.7 6-6c0 3.3 2.7 6 6 6s6-2.7 6-6c0 3.3 2.7 6 6 6s6-2.7 6-6M10 24v18h28V24M20 42V31h8v11"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v32M8 24h32"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h32M28 11l13 13-13 13"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">OWNER ADMIN<small>ALL SHOPS</small></div>
+    <button id="logoutBtn" class="ghost small hidden"><svg class="ic"><use href="#i-logout"/></svg>Log out</button>
+  </header>
+
+  <div id="loginBox" class="card">
+    <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-star"/></svg></span>Owner login</h2>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username">
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">
+    <button id="loginBtn"><svg class="ic"><use href="#i-arrow"/></svg>LOG IN</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div class="welcome"><small>Welcome back,</small><b>Owner</b></div>
+    <div class="hero-card"><h1>THE CUT</h1><p>Barbershop loyalty system</p><p class="sub">All your shops. One place.</p></div>
+    <div class="kpis">
+      <div class="kpi"><svg class="ic"><use href="#i-store"/></svg><b id="kShops">–</b><span>Shops</span></div>
+      <div class="kpi"><svg class="ic"><use href="#i-scissors"/></svg><b id="kBarbers">–</b><span>Barbers</span></div>
+      <div class="kpi"><svg class="ic"><use href="#i-users"/></svg><b id="kCust">–</b><span>Customers</span></div>
+    </div>
+    <section id="shopsSec">
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-store"/></svg></span>Shops</h2>
+      <p class="muted">Turn a shop off to stop its codes and points (for example, if they stop paying).</p>
+      <a class="btn" href="barber.html" style="margin-top:10px"><svg class="ic"><use href="#i-bars"/></svg>OPEN SHOP DASHBOARD &amp; TEAM REPORT</a>
+      <div class="card" id="shopList"></div>
+    </section>
+
+    <section id="svcSec">
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-scissors"/></svg></span>Services &amp; prices</h2>
+      <p class="muted">Customers see this menu on their page. Add, remove or change anything, then save.</p>
+      <div class="card">
+        <label for="svcShop">Shop</label>
+        <select id="svcShop"></select>
+        <div id="svcRows"></div>
+        <button id="svcAdd" class="ghost"><svg class="ic"><use href="#i-plus"/></svg>ADD SERVICE</button>
+        <button id="svcSave"><svg class="ic"><use href="#i-check"/></svg>SAVE MENU</button>
+        <div id="svcMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-plus"/></svg></span>Add a shop</h2>
+      <div class="card">
+        <label for="newId">Shop ID (used in the link)</label>
+        <input id="newId" placeholder="e.g. thecut" autocapitalize="off" autocomplete="off">
+        <label for="newName">Shop name</label>
+        <input id="newName" placeholder="e.g. THE CUT">
+        <button id="addShopBtn"><svg class="ic"><use href="#i-plus"/></svg>ADD SHOP</button>
+        <div id="shopMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-scissors"/></svg></span>Add a barber login</h2>
+      <div class="card">
+        <label for="bName">Barber name</label><input id="bName" placeholder="e.g. Raju" autocomplete="off">
+        <label for="bEmail">Barber email</label><input id="bEmail" type="email" autocomplete="off">
+        <label for="bPass">Password (min 6 characters)</label><input id="bPass" type="text" autocomplete="off">
+        <label for="bShop">Shop</label><select id="bShop"></select>
+        <label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--text)">
+          <input id="bManager" type="checkbox"> Shop manager (can see every barber's report)
+        </label>
+        <button id="addBarberBtn"><svg class="ic"><use href="#i-plus"/></svg>CREATE LOGIN</button>
+        <div id="barberMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-users"/></svg></span>Barbers</h2>
+      <div class="card" id="barberList"></div>
+    </section>
+
+    <section>
+      <h2 class="hd"><span class="ico sm"><svg class="ic"><use href="#i-download"/></svg></span>Backup</h2>
+      <div class="card">
+        <p class="muted">Download all shops, barbers, customers and visit history as one file. Do this once a week and keep the file in Google Drive.</p>
+        <button id="backupBtn"><svg class="ic"><use href="#i-download"/></svg>DOWNLOAD BACKUP</button>
+        <div id="backupMsg" class="msg"></div>
+      </div>
+    </section>
+  </div>
+  <nav class="dock" aria-label="Sections">
+    <a href="#shopsSec"><svg class="ic"><use href="#i-store"/></svg>Shops</a>
+    <a href="#svcSec"><svg class="ic"><use href="#i-scissors"/></svg>Menu</a>
+    <a href="#barberList"><svg class="ic"><use href="#i-users"/></svg>Barbers</a>
+    <a href="#backupBtn"><svg class="ic"><use href="#i-download"/></svg>Backup</a>
+  </nav>
+  <div class="band"><div class="a">5 visits. 1 free haircut.</div><div class="b">Your style. Your rewards.</div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { auth, db, firebaseConfig } from "./firebase-config.js";
+import { makePoster, downloadPoster, customerLink as barberLink } from "./qr.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, collection, getDocs, query, where, getCountFromServer, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+let shops = [];
+let secAuth = null;
+
+function setMsg(id, text, ok) { $(id).textContent = text; $(id).className = "msg " + (ok ? "ok" : "err"); }
+const customerLink = id => new URL("./?shop=" + encodeURIComponent(id), location.href).href;
+function tag(on) { const t = document.createElement("span"); t.className = "tag " + (on ? "on" : "off"); t.textContent = on ? "ACTIVE" : "OFF"; return t; }
+
+$("loginBtn").onclick = async () => {
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch (e) { setMsg("loginMsg", "Wrong email or password."); }
+};
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    $("loginBox").classList.remove("hidden"); $("dash").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
+    return;
+  }
+  try {
+    const u = await getDoc(doc(db, "users", user.uid));
+    if (!u.exists() || u.data().role !== "admin") {
+      setMsg("loginMsg", "This is not an owner account.");
+      await signOut(auth); return;
+    }
+    $("loginBox").classList.add("hidden"); $("dash").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+    await loadShops(); loadBarbers();
+  } catch (e) { setMsg("loginMsg", "Could not load your account. Check the Firestore rules."); }
+});
+
+async function loadShops() {
+  const snap = await getDocs(collection(db, "shops"));
+  shops = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  $("kShops").textContent = shops.length;
+  let custTotal = 0, custDone = 0; $("kCust").textContent = "…";
+  shops.forEach(s => getCountFromServer(collection(db, "shops", s.id, "customers"))
+    .then(c => { custTotal += c.data().count; }).catch(() => {})
+    .finally(() => { if (++custDone === shops.length) $("kCust").textContent = custTotal; }));
+  if (!shops.length) $("kCust").textContent = 0;
+  $("shopList").innerHTML = ""; $("bShop").innerHTML = "";
+  const keep = $("svcShop").value; $("svcShop").innerHTML = "";
+  for (const s of shops) { const o = document.createElement("option"); o.value = s.id; o.textContent = s.name; $("svcShop").appendChild(o); }
+  if (keep && shops.some(s => s.id === keep)) $("svcShop").value = keep;
+  drawSvc();
+  if (!shops.length) $("shopList").textContent = "No shops yet. Add one below.";
+  for (const s of shops) {
+    const row = document.createElement("div"); row.className = "row";
+    const left = document.createElement("div");
+    const name = document.createElement("b"); name.textContent = s.name;
+    const sub = document.createElement("div"); sub.className = "muted"; sub.textContent = "ID: " + s.id;
+    const link = document.createElement("a"); link.href = customerLink(s.id); link.target = "_blank";
+    link.textContent = "Open customer page"; link.style.fontSize = ".8rem";
+    const qrBtn = document.createElement("button"); qrBtn.className = "ghost small";
+    qrBtn.textContent = "Download QR poster";
+    qrBtn.onclick = () => {
+      try { downloadPoster(makePoster(customerLink(s.id), s.name), s.id); }
+      catch (e) { alert("QR could not load. Check your internet."); }
+    };
+    left.append(name, sub, link, document.createElement("br"), qrBtn);
+
+    const right = document.createElement("div"); right.className = "right";
+    const btn = document.createElement("button"); btn.className = "ghost small";
+    btn.textContent = s.active ? "Turn off" : "Turn on";
+    btn.onclick = async () => {
+      if (s.active && !confirm(`Turn off ${s.name}? Barbers can't make codes and customers can't collect points.`)) return;
+      await updateDoc(doc(db, "shops", s.id), { active: !s.active }); loadShops();
+    };
+    const nameBtn = document.createElement("button"); nameBtn.className = "ghost small";
+    nameBtn.textContent = "Edit name";
+    nameBtn.onclick = async () => {
+      const n = prompt("New shop name", s.name || "");
+      if (!n || !n.trim()) return;
+      try { await updateDoc(doc(db, "shops", s.id), { name: n.trim() }); loadShops(); }
+      catch (e) { alert("Could not change the name."); }
+    };
+    const delBtn = document.createElement("button"); delBtn.className = "ghost small";
+    delBtn.textContent = "Delete"; delBtn.style.color = "var(--red)";
+    delBtn.onclick = () => deleteShop(s, delBtn);
+    right.append(tag(s.active), document.createElement("br"), btn, document.createElement("br"), nameBtn,
+                 document.createElement("br"), delBtn);
+    row.append(left, right); $("shopList").appendChild(row);
+
+    getCountFromServer(collection(db, "shops", s.id, "customers"))
+      .then(c => sub.textContent = `ID: ${s.id} · ${c.data().count} customers`).catch(() => {});
+
+    const o = document.createElement("option"); o.value = s.id; o.textContent = s.name; $("bShop").appendChild(o);
+  }
+}
+
+// Backup: everything in one JSON file.
+$("backupBtn").onclick = async () => {
+  $("backupBtn").disabled = true; setMsg("backupMsg", "Preparing backup…", true);
+  try {
+    const out = { exportedAt: new Date().toISOString(), shops: {}, users: {} };
+    const plain = d => JSON.parse(JSON.stringify(d.data(), (k, v) =>
+      v && typeof v === "object" && typeof v.toDate === "function" ? v.toDate().toISOString() : v));
+    (await getDocs(collection(db, "users"))).forEach(d => out.users[d.id] = plain(d));
+    for (const s of (await getDocs(collection(db, "shops"))).docs) {
+      const shop = { ...plain(s), customers: {}, codes: {} };
+      (await getDocs(collection(db, "shops", s.id, "customers"))).forEach(d => shop.customers[d.id] = plain(d));
+      (await getDocs(collection(db, "shops", s.id, "codes"))).forEach(d => shop.codes[d.id] = plain(d));
+      out.shops[s.id] = shop;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    a.download = "the-cut-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setMsg("backupMsg", "Backup downloaded. Save it in Google Drive.", true);
+  } catch (e) { setMsg("backupMsg", "Could not make the backup."); }
+  finally { $("backupBtn").disabled = false; }
+};
+
+// Deletes a shop with all its customers, codes and barber profiles. Cannot be undone.
+/* ---------- Services & prices ---------- */
+const DEF_SVC = [{ name: "Haircut", price: "" }, { name: "Beard trim", price: "" }, { name: "Hair + beard", price: "" }];
+function drawSvc() {
+  const s = shops.find(x => x.id === $("svcShop").value);
+  $("svcRows").innerHTML = "";
+  if (!s) return;
+  const list = Array.isArray(s.services) && s.services.length ? s.services : DEF_SVC;
+  list.forEach(it => addSvcRow(it.name, it.price));
+}
+function addSvcRow(name = "", price = "") {
+  const r = document.createElement("div"); r.className = "svc-row";
+  const n = document.createElement("input"); n.className = "nm"; n.placeholder = "Service (e.g. Haircut)"; n.maxLength = 40; n.value = name;
+  const p = document.createElement("input"); p.className = "pc"; p.placeholder = "₹"; p.inputMode = "numeric"; p.maxLength = 5; p.value = price;
+  const x = document.createElement("button"); x.className = "ghost"; x.textContent = "✕"; x.setAttribute("aria-label", "Remove");
+  x.onclick = () => r.remove();
+  r.append(n, p, x); $("svcRows").appendChild(r);
+}
+$("svcShop").onchange = drawSvc;
+$("svcAdd").onclick = () => addSvcRow();
+$("svcSave").onclick = async () => {
+  const id = $("svcShop").value; if (!id) return;
+  const services = [...$("svcRows").children].map(r => ({
+    name: r.querySelector(".nm").value.trim(), price: r.querySelector(".pc").value.replace(/[^0-9]/g, "")
+  })).filter(x => x.name);
+  try {
+    await updateDoc(doc(db, "shops", id), { services });
+    const s = shops.find(x => x.id === id); if (s) s.services = services;
+    setMsg("svcMsg", "Menu saved. Customers will see it now.", true);
+  } catch (e) { setMsg("svcMsg", "Could not save. Try again."); }
+};
+
+async function deleteShop(s, btn) {
+  const typed = prompt(
+    `DELETE "${s.name}" for ever?\n\nAll its customers, points, visit history and barber logins will be removed. This cannot be undone.\n\nTo confirm, type the shop ID: ${s.id}`
+  );
+  if (typed === null) return;
+  if (typed.trim().toLowerCase() !== s.id) { alert("The ID did not match. Nothing was deleted."); return; }
+  btn.disabled = true; btn.textContent = "Deleting…";
+  try {
+    const refs = [];
+    for (const sub of ["customers", "codes"]) {
+      (await getDocs(collection(db, "shops", s.id, sub))).forEach(d => refs.push(d.ref));
+    }
+    (await getDocs(query(collection(db, "users"), where("shopId", "==", s.id)))).forEach(d => refs.push(d.ref));
+    for (let i = 0; i < refs.length; i += 400) {
+      const b = writeBatch(db);
+      refs.slice(i, i + 400).forEach(r => b.delete(r));
+      await b.commit();
+    }
+    await deleteDoc(doc(db, "shops", s.id));
+    alert(`"${s.name}" was deleted.`);
+    await loadShops(); loadBarbers();
+  } catch (e) {
+    alert("Could not delete everything. Please try again.");
+    btn.disabled = false; btn.textContent = "Delete";
+  }
+}
+
+$("addShopBtn").onclick = async () => {
+  const id = $("newId").value.trim().toLowerCase();
+  const name = $("newName").value.trim();
+  if (!/^[a-z0-9-]{3,30}$/.test(id)) return setMsg("shopMsg", "ID: 3–30 small letters, numbers or - only.");
+  if (!name) return setMsg("shopMsg", "Enter the shop name.");
+  try {
+    if ((await getDoc(doc(db, "shops", id))).exists()) return setMsg("shopMsg", "This ID is already used.");
+    await setDoc(doc(db, "shops", id), { name, active: true, createdAt: serverTimestamp() });
+    $("newId").value = ""; $("newName").value = "";
+    setMsg("shopMsg", "Shop added. Customer link: " + customerLink(id), true);
+    loadShops();
+  } catch (e) { setMsg("shopMsg", "Could not add the shop."); }
+};
+
+$("addBarberBtn").onclick = async () => {
+  const name = $("bName").value.trim(), manager = $("bManager").checked;
+  const email = $("bEmail").value.trim(), pass = $("bPass").value, shopId = $("bShop").value;
+  if (!shopId) return setMsg("barberMsg", "Add a shop first.");
+  if (!name) return setMsg("barberMsg", "Enter the barber's name.");
+  if (!email || pass.length < 6) return setMsg("barberMsg", "Enter an email and a password of at least 6 characters.");
+  $("addBarberBtn").disabled = true;
+  try {
+    // A second Firebase connection, so making the barber's account doesn't log you out.
+    if (!secAuth) secAuth = getAuth(initializeApp(firebaseConfig, "secondary"));
+    const cred = await createUserWithEmailAndPassword(secAuth, email, pass);
+    await setDoc(doc(db, "users", cred.user.uid), { role: "barber", shopId, name, email, manager, active: true, createdAt: serverTimestamp() });
+    await signOut(secAuth);
+    $("bName").value = ""; $("bEmail").value = ""; $("bPass").value = ""; $("bManager").checked = false;
+    setMsg("barberMsg", `Login created. Send the barber: ${email} / ${pass} and the link ${new URL("./barber.html", location.href).href}`, true);
+    loadBarbers();
+  } catch (e) {
+    const m = e.code === "auth/email-already-in-use" ? "This email already has an account."
+            : e.code === "auth/invalid-email" ? "This email is not valid."
+            : "Could not create the login.";
+    setMsg("barberMsg", m);
+  } finally { $("addBarberBtn").disabled = false; }
+};
+
+async function loadBarbers() {
+  $("barberList").textContent = "Loading…";
+  try {
+    const snap = await getDocs(query(collection(db, "users"), where("role", "==", "barber")));
+    $("barberList").innerHTML = ""; $("kBarbers").textContent = snap.size;
+    if (snap.empty) { $("barberList").textContent = "No barbers yet."; return; }
+    snap.forEach(u => {
+      const b = u.data();
+      const shop = shops.find(s => s.id === b.shopId);
+      const row = document.createElement("div"); row.className = "row";
+      const left = document.createElement("div");
+      const em = document.createElement("b"); em.textContent = (b.name || "No name") + (b.manager ? " · Manager" : "");
+      const sub = document.createElement("div"); sub.className = "muted";
+      sub.textContent = b.email + " · " + (shop ? shop.name : b.shopId);
+      left.append(em, sub);
+      const right = document.createElement("div"); right.className = "right";
+      const btn = document.createElement("button"); btn.className = "ghost small";
+      btn.textContent = b.active ? "Block" : "Allow";
+      btn.onclick = async () => { await updateDoc(doc(db, "users", u.id), { active: !b.active }); loadBarbers(); };
+      const mBtn = document.createElement("button"); mBtn.className = "ghost small";
+      mBtn.textContent = b.manager ? "Remove manager" : "Make manager";
+      mBtn.onclick = async () => { await updateDoc(doc(db, "users", u.id), { manager: !b.manager }); loadBarbers(); };
+      const nBtn = document.createElement("button"); nBtn.className = "ghost small";
+      nBtn.textContent = "Edit name";
+      nBtn.onclick = async () => {
+        const n = prompt("Barber name", b.name || "");
+        if (n && n.trim()) { await updateDoc(doc(db, "users", u.id), { name: n.trim() }); loadBarbers(); }
+      };
+      const qBtn = document.createElement("button"); qBtn.className = "ghost small";
+      qBtn.textContent = "QR poster";
+      qBtn.onclick = () => {
+        const nm = b.name || b.email;
+        try {
+          downloadPoster(makePoster(barberLink(b.shopId, u.id, nm), shop ? shop.name : b.shopId, nm),
+            b.shopId + "-" + nm.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+        } catch (e) { alert("QR could not load. Check your internet."); }
+      };
+      right.append(tag(b.active), document.createElement("br"), btn, document.createElement("br"), mBtn,
+                   document.createElement("br"), nBtn, document.createElement("br"), qBtn);
+      row.append(left, right); $("barberList").appendChild(row);
+    });
+  } catch (e) { $("barberList").textContent = "Could not load barbers."; }
+}
+</script>
+</body>
+</html>
